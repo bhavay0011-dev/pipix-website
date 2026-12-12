@@ -1,0 +1,62 @@
+<section class="phero p-lime">
+  {{crumbs}}
+  <div class="wrap phero-in solo">
+    <div>
+      <h1>Tell us about your brand</h1>
+      <p class="answer">Send Pipix an enquiry about social media, branding or a video or photo shoot. Fill in the form and we'll get back to you to set up a call.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="enquiry">
+  <div class="wrap contact-grid">
+    <form class="form" id="enquiry-form" data-form="enquiry" data-endpoint="{{form_endpoint}}" data-email="{{email_raw}}" action="{{form_endpoint}}" method="post" novalidate>
+      <h2>Your enquiry</h2>
+      <div class="field-row">
+        <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-name"><span class="err" id="e-name" aria-live="polite"></span></div>
+        <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="e-email"><span class="err" id="e-email" aria-live="polite"></span></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="f-phone">Phone or WhatsApp <span class="opt">(optional)</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></div>
+        <div class="field"><label for="f-brand">Brand or business <span class="opt">(optional)</span></label><input id="f-brand" name="brand" type="text" autocomplete="organization"></div>
+      </div>
+      <fieldset>
+        <legend class="legend">What do you need help with?</legend>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" name="services" value="Social media + content"><span>Social media + content</span></label>
+          <label class="chip"><input type="checkbox" name="services" value="Branding + design"><span>Branding + design</span></label>
+          <label class="chip"><input type="checkbox" name="services" value="Video + photo shoots"><span>Video + photo shoots</span></label>
+          <label class="chip"><input type="checkbox" name="services" value="Not sure yet"><span>Not sure yet</span></label>
+        </div>
+      </fieldset>
+      <div class="field"><label for="f-msg">Tell us about your brand and what you need</label><textarea id="f-msg" name="message" required aria-describedby="e-msg" placeholder="What you sell, who buys it, and what you'd like help with"></textarea><span class="err" id="e-msg" aria-live="polite"></span></div>
+      <input type="hidden" name="_subject" value="New enquiry from pipix.in">
+      <div class="sr" aria-hidden="true"><label for="f-gotcha">Leave this empty</label><input id="f-gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off"></div>
+      <p class="consent">By sending this form you agree that we can use these details to reply to you, as our <a href="/privacy">privacy notice</a> explains.</p>
+      <button class="btn btn-ink btn-lg" type="submit">Send enquiry {{icon:arrow}}</button>
+      <p class="form-status" role="status" tabindex="-1"></p>
+    </form>
+    <aside class="aside" aria-label="Other ways to reach Pipix">
+      <div class="card" data-reveal>
+        <h2>Other ways to reach us</h2>
+        <ul>
+          <li>{{icon:mail}}<span>{{email}}</span></li>
+          <li>{{icon:whatsapp}}<span>{{whatsapp}}</span></li>
+          <li>{{icon:pin}}<span>Pune, Maharashtra, India</span></li>
+        </ul>
+      </div>
+      <div class="card t-sun" data-reveal>
+        <h2>What happens next</h2>
+        <ol class="next">
+          <li>We read your enquiry.</li>
+          <li>We reply to set up a call.</li>
+          <li>We send a plan with a quote.</li>
+        </ol>
+      </div>
+      <div class="card" data-reveal>
+        <h2>Follow Pipix</h2>
+        <ul class="soc">{{socials}}</ul>
+      </div>
+    </aside>
+  </div>
+</section>

@@ -1,0 +1,54 @@
+<svg class="phone" viewBox="0 0 320 600" role="img" aria-label="A phone playing a Pipix reel: a waving mascot, then a camera, then a brand board">
+<defs><clipPath id="scr"><rect x="18" y="18" width="284" height="564" rx="36"/></clipPath></defs>
+<rect x="4" y="4" width="312" height="592" rx="50" fill="#1A120B"/>
+<g clip-path="url(#scr)">
+ <rect x="18" y="18" width="284" height="564" fill="#90EE90"/>
+ <g class="slide s1">
+  <rect x="18" y="18" width="284" height="564" fill="#90EE90"/>
+  <circle cx="66" cy="190" r="9" fill="#fff" opacity=".7"/><circle cx="262" cy="170" r="14" fill="#FFD23F" stroke="#1A120B" stroke-width="3"/><circle cx="58" cy="420" r="6" fill="#1A120B" opacity=".2"/>
+  <ellipse cx="160" cy="436" rx="84" ry="14" fill="#1A120B" opacity=".16"/>
+  <g class="pip">
+   <g class="pip-arm"><path d="M246 306c24-14 36-40 32-64" fill="none" stroke="#1A120B" stroke-width="11" stroke-linecap="round"/><circle cx="278" cy="238" r="14" fill="#EC612C" stroke="#1A120B" stroke-width="5"/></g>
+   <path d="M160 212c62 0 98 46 98 108s-40 104-98 104-98-42-98-104 36-108 98-108z" fill="#EC612C" stroke="#1A120B" stroke-width="5"/>
+   <path d="M96 250c10-14 26-24 44-28" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+   <g class="pip-eyes"><ellipse cx="130" cy="302" rx="17" ry="21" fill="#fff" stroke="#1A120B" stroke-width="4"/><circle cx="134" cy="306" r="8" fill="#1A120B"/><ellipse cx="190" cy="302" rx="17" ry="21" fill="#fff" stroke="#1A120B" stroke-width="4"/><circle cx="194" cy="306" r="8" fill="#1A120B"/></g>
+   <circle cx="110" cy="344" r="10" fill="#FFD23F"/><circle cx="210" cy="344" r="10" fill="#FFD23F"/>
+   <path d="M134 352q26 26 52 0" fill="none" stroke="#1A120B" stroke-width="6" stroke-linecap="round"/>
+  </g>
+ </g>
+ <g class="slide s2">
+  <rect x="18" y="18" width="284" height="564" fill="#FFD23F"/>
+  <circle cx="250" cy="196" r="34" fill="#fff" opacity=".45"/><circle cx="62" cy="452" r="22" fill="#EC612C" opacity=".35"/>
+  <g class="cam">
+   <path d="M114 254l14-26h56l14 26" fill="#fff" stroke="#1A120B" stroke-width="5" stroke-linejoin="round"/>
+   <rect x="66" y="252" width="188" height="134" rx="24" fill="#fff" stroke="#1A120B" stroke-width="5"/>
+   <rect x="84" y="268" width="34" height="14" rx="6" fill="#90EE90" stroke="#1A120B" stroke-width="4"/>
+   <rect x="206" y="268" width="30" height="16" rx="6" fill="#EC612C" stroke="#1A120B" stroke-width="4"/>
+   <circle cx="160" cy="320" r="46" fill="#89CFF0" stroke="#1A120B" stroke-width="5"/><circle cx="160" cy="320" r="24" fill="#1A120B"/><circle cx="150" cy="309" r="8" fill="#fff"/>
+  </g>
+  <g class="flash" stroke="#1A120B" stroke-width="5" stroke-linecap="round"><path d="M244 222l14-16"/><path d="M262 246l22-4"/><path d="M224 212l2-20"/></g>
+ </g>
+ <g class="slide s3">
+  <rect x="18" y="18" width="284" height="564" fill="#89CFF0"/>
+  <circle cx="70" cy="180" r="18" fill="#fff" opacity=".5"/><circle cx="262" cy="460" r="12" fill="#FFD23F" stroke="#1A120B" stroke-width="3"/>
+  <g class="board">
+   <rect x="52" y="200" width="216" height="236" rx="26" fill="#FFF4E8" stroke="#1A120B" stroke-width="5"/>
+   <text x="76" y="306" font-family="'Bagel Fat One', 'Arial Black', sans-serif" font-size="74" fill="#1A120B">Aa</text>
+   <circle cx="226" cy="252" r="27" fill="#EC612C" stroke="#1A120B" stroke-width="4"/>
+   <text x="213" y="264" font-family="'Bagel Fat One', 'Arial Black', sans-serif" font-size="32" fill="#fff">p</text>
+   <circle cx="96" cy="376" r="21" fill="#EC612C" stroke="#1A120B" stroke-width="4"/><circle cx="148" cy="376" r="21" fill="#90EE90" stroke="#1A120B" stroke-width="4"/><circle cx="200" cy="376" r="21" fill="#FFD23F" stroke="#1A120B" stroke-width="4"/>
+  </g>
+ </g>
+ <g class="bars"><rect x="34" y="40" width="80" height="6" rx="3" fill="#fff" opacity=".55"/><rect x="120" y="40" width="80" height="6" rx="3" fill="#fff" opacity=".55"/><rect x="206" y="40" width="80" height="6" rx="3" fill="#fff" opacity=".55"/>
+  <rect class="bar b1" x="34" y="40" width="80" height="6" rx="3" fill="#fff"/><rect class="bar b2" x="120" y="40" width="80" height="6" rx="3" fill="#fff"/><rect class="bar b3" x="206" y="40" width="80" height="6" rx="3" fill="#fff"/></g>
+ <circle cx="50" cy="76" r="15" fill="#EC612C" stroke="#1A120B" stroke-width="3"/><rect x="74" y="66" width="64" height="9" rx="4.5" fill="#1A120B"/><rect x="74" y="81" width="40" height="7" rx="3.5" fill="#1A120B" opacity=".5"/>
+ <g stroke="#1A120B" stroke-width="3.5" stroke-linejoin="round">
+  <path class="like" d="M268 424c-5-9-19-7-19 3 0 9 12 15 19 21 7-6 19-12 19-21 0-10-14-12-19-3z" fill="#fff"/>
+  <path d="M254 474h28a6 6 0 0 1 6 6v15a6 6 0 0 1-6 6h-15l-10 8v-8h-3a6 6 0 0 1-6-6v-15a6 6 0 0 1 6-6z" fill="#fff"/>
+  <path d="M250 538l38-14-12 38-8-15z" fill="#fff"/>
+ </g>
+ <g class="hearts" fill="#EC612C" stroke="#1A120B" stroke-width="2.5"><path class="hrt h1" d="M268 404c-3-5-11-4-11 2 0 5 7 9 11 12 4-3 11-7 11-12 0-6-8-7-11-2z"/><path class="hrt h2" d="M268 404c-3-5-11-4-11 2 0 5 7 9 11 12 4-3 11-7 11-12 0-6-8-7-11-2z"/><path class="hrt h3" d="M268 404c-3-5-11-4-11 2 0 5 7 9 11 12 4-3 11-7 11-12 0-6-8-7-11-2z"/></g>
+ <rect x="34" y="524" width="160" height="11" rx="5.5" fill="#1A120B"/><rect x="34" y="543" width="112" height="8" rx="4" fill="#1A120B" opacity=".55"/>
+</g>
+<rect x="124" y="27" width="72" height="18" rx="9" fill="#1A120B"/>
+</svg>

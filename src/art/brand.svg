@@ -1,0 +1,11 @@
+<svg class="art" viewBox="0 0 480 420" role="img" aria-label="An illustrated brand board with a logo, a typeface sample and colour swatches, and a pen nib">
+<rect x="10" y="10" width="460" height="400" rx="40" fill="#89CFF0" stroke="#1A120B" stroke-width="4"/>
+<rect x="56" y="66" width="270" height="290" rx="28" fill="#FFF4E8" stroke="#1A120B" stroke-width="4"/>
+<circle cx="120" cy="134" r="40" fill="#EC612C" stroke="#1A120B" stroke-width="4"/>
+<text x="120" y="150" text-anchor="middle" font-family="'Bagel Fat One','Arial Black',sans-serif" font-size="46" fill="#fff">p</text>
+<rect x="180" y="110" width="118" height="14" rx="7" fill="#1A120B"/><rect x="180" y="136" width="80" height="10" rx="5" fill="#1A120B" opacity=".45"/>
+<text x="80" y="262" font-family="'Bagel Fat One','Arial Black',sans-serif" font-size="88" fill="#1A120B">Aa</text>
+<rect x="210" y="200" width="92" height="10" rx="5" fill="#1A120B" opacity=".45"/><rect x="210" y="220" width="70" height="10" rx="5" fill="#1A120B" opacity=".45"/><rect x="210" y="240" width="84" height="10" rx="5" fill="#1A120B" opacity=".45"/>
+<g stroke="#1A120B" stroke-width="4"><circle cx="102" cy="310" r="22" fill="#EC612C"/><circle cx="156" cy="310" r="22" fill="#90EE90"/><circle cx="210" cy="310" r="22" fill="#FFD23F"/><circle cx="264" cy="310" r="22" fill="#89CFF0"/></g>
+<g class="float-a"><path d="M392 92l44 52-22 70h-44l-22-70z" fill="#FFD23F" stroke="#1A120B" stroke-width="5" stroke-linejoin="round"/><path d="M392 92v68" stroke="#1A120B" stroke-width="5" stroke-linecap="round"/><circle cx="392" cy="168" r="10" fill="#fff" stroke="#1A120B" stroke-width="4"/><rect x="364" y="214" width="56" height="18" rx="6" fill="#1A120B"/><path d="M392 232v110" stroke="#1A120B" stroke-width="10" stroke-linecap="round"/></g>
+</svg>

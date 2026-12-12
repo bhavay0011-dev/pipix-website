@@ -1,0 +1,18 @@
+<svg class="art" viewBox="0 0 480 420" role="img" aria-label="An illustrated camera taking a photo of a product, with a clapperboard for video">
+<rect x="10" y="10" width="460" height="400" rx="40" fill="#FFD23F" stroke="#1A120B" stroke-width="4"/>
+<g transform="rotate(-8 130 300)">
+ <rect x="58" y="268" width="150" height="96" rx="14" fill="#1A120B"/>
+ <path d="M58 268l14-44h150l-14 44z" fill="#fff" stroke="#1A120B" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M94 226l-12 40M132 226l-12 40M170 226l-12 40" stroke="#1A120B" stroke-width="12"/>
+ <rect x="74" y="290" width="70" height="10" rx="5" fill="#fff" opacity=".7"/><rect x="74" y="312" width="44" height="8" rx="4" fill="#fff" opacity=".45"/>
+</g>
+<g class="float-a">
+ <path d="M246 110l16-30h68l16 30" fill="#fff" stroke="#1A120B" stroke-width="5" stroke-linejoin="round"/>
+ <rect x="190" y="106" width="220" height="156" rx="28" fill="#fff" stroke="#1A120B" stroke-width="5"/>
+ <rect x="212" y="124" width="40" height="16" rx="7" fill="#90EE90" stroke="#1A120B" stroke-width="4"/>
+ <rect x="360" y="124" width="32" height="18" rx="7" fill="#EC612C" stroke="#1A120B" stroke-width="4"/>
+ <circle cx="300" cy="186" r="54" fill="#89CFF0" stroke="#1A120B" stroke-width="5"/><circle cx="300" cy="186" r="28" fill="#1A120B"/><circle cx="288" cy="173" r="9" fill="#fff"/>
+</g>
+<g class="flash" stroke="#1A120B" stroke-width="6" stroke-linecap="round"><path d="M412 86l18-20"/><path d="M428 116l28-6"/><path d="M394 70l4-26"/></g>
+<g><rect x="306" y="300" width="96" height="64" rx="12" fill="#EC612C" stroke="#1A120B" stroke-width="4"/><rect x="340" y="282" width="28" height="20" rx="6" fill="#fff" stroke="#1A120B" stroke-width="4"/><path d="M322 330h64" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/></g>
+</svg>
