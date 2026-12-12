@@ -48,6 +48,12 @@ Type: client site (built by IVIA for Pipix)
     - A cursor follower that stretches as it moves and swells over anything clickable (mouse only, 900px and wider).
     - Phones keep the reveals, letters, shapes (2 per section), bands, sparks and menu circle; they skip the cursor, card tilt and magnetic buttons.
     - Smoothness at 4x slower CPU is unchanged from before the pass (desktop 57 fps scrolling, phone 61).
+  - Scroll journey pass (user asked 2026-12-12 for "one thing that animates and goes till the last scroll" and more heavy animation):
+    - A mini Pip rides a yellow and ink trail that draws itself down the side gutters from the first section under the hero to the footer, looping the loop between sections and lighting a star at each loop. It changes colour per section, leans and stretches with speed, looks where it is going, throws sparks when fast (wide screens) and lands on the footer "pipix" wordmark exactly at the last scroll with a hop and a "hi!". Every page with enough length gets it. site.js builds the path from the page's own sections and rebuilds it on resize, load, fonts and layout changes.
+    - Each section gets the same amount of scroll as its own height, so Pip stays between about 40% and 85% of the screen height the whole way.
+    - "How a project with Pipix runs" holds still on wide screens (900px and up, when it fits one screen) while the four steps fly up one by one and their numbers spin in.
+    - Scroll-scrubbed scenes (CSS scroll timelines, browsers without them simply skip): headings swing in from alternating sides, cards fly up at different speeds and tilts, a giant outlined "pipix" slides behind the dark statement, the closing orange banner grows from a dot, FAQ items slide in from alternating sides, side artwork floats against the scroll, inner-page hero art drifts away, and the footer wordmark rises into place.
+    - Phones keep the trail, Pip, landing and scroll scenes, with a thinner trail; they skip the held steps and the speed sparks.
   - All of it switches off with "reduce motion".
 
 ## Design options shown (2026-12-12, MotionSites free plan: 3 free prompts)

@@ -293,6 +293,210 @@
       }
     }
 
+    /* ---------- scroll journey (2026-12-12, pass 2): Pip rides a trail that draws itself from the first section down to the
+       footer wordmark, landing there on the last scroll; on wide screens the four "how it works" steps deal in one by one
+       while that section holds still. Nothing here runs under reduced motion. */
+    if (!reduce && D.body.animate) {
+      var mainEl = D.querySelector('main'), PCOL = ['#EC612C', '#89CFF0', '#90EE90', '#FFD23F'];
+
+      // pinned steps: wide screens only, and only when the section's content fits one screen with room to spare
+      var how = D.getElementById('how'), howLi = how ? [].slice.call(how.querySelectorAll('.steps>li')) : [], howT = [];
+      function pinCheck() {
+        var w = how && how.querySelector('.wrap');
+        if (!w || howLi.length < 2) return;
+        var a = w.firstElementChild, b = w.lastElementChild, hc = b.offsetTop + b.offsetHeight - a.offsetTop; // layout sizes, no transforms
+        var ok = !lite() && hc + 140 < W.innerHeight - 84;
+        if (ok !== how.classList.contains('pin')) { how.classList.toggle('pin', ok); howT = []; }
+      }
+      function pinUpdate() {
+        if (!how || !how.classList.contains('pin')) return;
+        var r = how.getBoundingClientRect(), sp = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - W.innerHeight)));
+        for (var i = 0; i < howLi.length; i++) {
+          var t = Math.max(0, Math.min(1, (sp - 0.03 - i * 0.2) / 0.2));
+          t = Math.round((1 - Math.pow(1 - t, 3)) * 1000) / 1000; // ease out
+          if (t !== howT[i]) { howT[i] = t; howLi[i].style.setProperty('--t', t); }
+        }
+      }
+
+      // Pip and the trail
+      var trail = D.createElement('div'), pg = D.createElement('div');
+      trail.className = 'trail'; trail.setAttribute('aria-hidden', 'true');
+      pg.className = 'pipgo'; pg.setAttribute('aria-hidden', 'true');
+      pg.innerHTML = '<svg viewBox="64 118 272 266"><path class="pg-body" d="M200 132c78 0 122 58 122 134s-50 106-122 106S78 342 78 266s44-134 122-134z" stroke="#1A120B" stroke-width="11"/>' +
+        '<path d="M118 182c12-18 32-30 54-35" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".55"/>' +
+        '<g class="pip-eyes"><ellipse cx="160" cy="244" rx="25" ry="30" fill="#fff" stroke="#1A120B" stroke-width="9"/><ellipse cx="240" cy="244" rx="25" ry="30" fill="#fff" stroke="#1A120B" stroke-width="9"/>' +
+        '<g class="pg-look"><circle cx="160" cy="248" r="13" fill="#1A120B"/><circle cx="240" cy="248" r="13" fill="#1A120B"/></g></g>' +
+        '<circle cx="128" cy="300" r="15" fill="#FFD23F"/><circle cx="272" cy="300" r="15" fill="#FFD23F"/><path d="M168 304q32 32 64 0" fill="none" stroke="#1A120B" stroke-width="10" stroke-linecap="round"/></svg>' +
+        '<span class="pg-hi">hi!</span>';
+      body.appendChild(trail); body.appendChild(pg);
+
+      var JX = [], JY = [], JL = [], JU = [], JS = [], JC = [], pieces = [], stars = [], jU = 1, jY0 = 0, jYE = 1, jMax = 1, jR0 = 0.6, jR1 = 0.5, jOn = false;
+      var uc = -1, jRaf = 0, pX = 0, pY = 0, lean = 0, landed = false, jCi = -1, sparkN = 0;
+      function absPos(el) { var t = 0, l = 0; while (el) { t += el.offsetTop; l += el.offsetLeft; el = el.offsetParent; } return [l, t]; }
+      function jSpark(x, y, n, d0, d1) {
+        for (var k = 0; k < n; k++) {
+          var s = D.createElement('i'), a = k / n * Math.PI * 2 + Math.random() * 0.6, d = d0 + Math.random() * d1;
+          s.className = 'spark'; s.setAttribute('aria-hidden', 'true');
+          s.style.cssText = 'left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;background:' + PCOL[(k + sparkN) % 4];
+          body.appendChild(s);
+          s.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(' + (Math.cos(a) * d).toFixed(1) + 'px,' + (Math.sin(a) * d).toFixed(1) + 'px) scale(0)' }],
+            { duration: 480 + Math.random() * 260, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = (function (el) { return function () { el.remove(); }; })(s);
+        }
+      }
+
+      function jBuild() {
+        jOn = false; pg.classList.remove('on'); trail.style.height = '0px'; trail.textContent = ''; pieces = []; stars = [];
+        var secs = mainEl ? [].filter.call(mainEl.children, function (el) { return (el.tagName === 'SECTION' || el.classList.contains('sec')) && el.offsetHeight > 0; }) : [];
+        var ft = D.querySelector('.ftr'), vw = html.clientWidth, vh = W.innerHeight, sy = W.scrollY || html.scrollTop;
+        jMax = html.scrollHeight - vh;
+        if (secs.length < 2 || !ft || jMax < vh * 1.2) return; // short pages keep still
+        secs = secs.slice(1); // the trail starts under the hero
+        var wrap = D.querySelector('main .sec .wrap, main .close .wrap'); if (!wrap) return;
+        var wr = wrap.getBoundingClientRect(), wcs = getComputedStyle(wrap);
+        var gl = wr.left + parseFloat(wcs.paddingLeft), gr = vw - wr.right + parseFloat(wcs.paddingRight), gut = Math.min(gl, gr);
+        var pz = Math.round(Math.max(20, Math.min(64, gut * 0.84))), big = vw >= 900;
+        var xl = Math.max(gl / 2, pz / 2 + 1), xr = vw - Math.max(gr / 2, pz / 2 + 1), amp = Math.max(0, Math.min(gut / 2 - pz / 2 - 6, 36));
+        pg.style.setProperty('--pz', pz + 'px');
+        // each block in page coordinates; the trail runs down the side gutters and crosses between blocks in their padding
+        var bl = secs.concat([ft]).map(function (el) {
+          var r = el.getBoundingClientRect(), cs = getComputedStyle(el), pinned = el.classList.contains('pin');
+          return { t: r.top + sy, b: r.bottom + sy, pt: pinned ? 92 : parseFloat(cs.paddingTop) || 60, pb: pinned ? 32 : parseFloat(cs.paddingBottom) || 60 };
+        });
+        var n = bl.length - 1, side = function (i) { return i % 2 ? xr : xl; };
+        // landing spot: on top of the footer wordmark's last letter when that shows on the last screen, else a pad on the last screen
+        var mk = ft.querySelector('.ftr-mark .mark'), ex = 0, ey = 0, onMark = false;
+        if (mk) {
+          var mp = absPos(mk), fs = parseFloat(getComputedStyle(mk).fontSize);
+          ex = mp[0] + mk.offsetWidth * 0.86; ey = mp[1] + fs * 0.3 - pz * 0.44;
+          onMark = ey - jMax > vh * 0.1 && ey - jMax < vh * 0.88;
+        }
+        if (!onMark) { ex = side(n); ey = jMax + vh * 0.62; }
+
+        var X = [], Y = [], L = [], U = [], S = [], C = [], spin = 0;
+        function add(x, y, ci) {
+          var m = X.length;
+          if (m) {
+            var dx = x - X[m - 1], dy = y - Y[m - 1], dl = Math.sqrt(dx * dx + dy * dy);
+            if (dl < 0.5) return;
+            L.push(L[m - 1] + dl); U.push(U[m - 1] + Math.max(dy, dl * 0.22)); // scroll "budget": downhill by height, sideways and uphill by a share of length
+          } else { L.push(0); U.push(0); }
+          X.push(x); Y.push(y); S.push(spin); C.push(ci);
+        }
+        function cubic(p, ci) {
+          var est = Math.hypot(p[2] - p[0], p[3] - p[1]) + Math.hypot(p[4] - p[2], p[5] - p[3]) + Math.hypot(p[6] - p[4], p[7] - p[5]);
+          for (var k = 1, m = Math.max(4, Math.ceil(est / 5)); k <= m; k++) {
+            var t = k / m, q = 1 - t, a = q * q * q, b = 3 * q * q * t, c = 3 * q * t * t, d = t * t * t;
+            add(a * p[0] + b * p[2] + c * p[4] + d * p[6], a * p[1] + b * p[3] + c * p[5] + d * p[7], ci);
+          }
+        }
+        function loop(cx, cy, r, dir, ci) { // a loop-the-loop that starts and ends at (cx, cy), heading dir
+          var s0 = spin;
+          for (var k = 1, m = Math.max(16, Math.ceil(2 * Math.PI * r / 5)); k <= m; k++) {
+            var t = k / m, ph = Math.PI / 2 - dir * 2 * Math.PI * t;
+            spin = s0 - dir * 360 * t;
+            add(cx + r * Math.cos(ph), cy - r + r * Math.sin(ph), ci);
+          }
+        }
+        function run(x, ya, yb, ci) { // down a gutter, with a gentle wave where the gutter is wide
+          if (yb < ya + 4) return;
+          for (var k = 1, m = amp ? Math.ceil((yb - ya) / 6) : 1; k <= m; k++) {
+            var y = ya + (yb - ya) * k / m, e = Math.sin(Math.PI * (y - ya) / (yb - ya));
+            add(x + (x < vw / 2 ? 1 : -1) * amp * e * e * Math.sin((y - ya) / 560 * Math.PI * 2), y, ci);
+          }
+        }
+
+        var y0 = bl[0].t + bl[0].pt * 0.45, ends = [];
+        add(xl, y0, 0);
+        for (var i = 0; i < n; i++) {
+          var A = bl[i].b - bl[i].pb, B = bl[i + 1].t + bl[i + 1].pt, last = i === n - 1;
+          var ya = A + (B - A) * 0.12, ym = A + (B - A) * 0.5, yb = last ? ey : A + (B - A) * 0.88;
+          var xa = side(i), xb = last ? ex : side(i + 1), xm = (xa + xb) / 2, r = Math.max(0, Math.min(56, (ym - A - 6) / 2));
+          var k0 = X.length - 1;
+          run(xa, Y[k0], ya, i);
+          if (X.length - 1 > k0) pieces.push({ k0: k0, k1: X.length - 1 });
+          k0 = X.length - 1;
+          cubic([xa, Math.max(ya, Y[k0]), xa, ym, xa + (xm - xa) * 0.45, ym, xm, ym], i);
+          if (r > 12) { loop(xm, ym, r, xb > xa ? 1 : -1, i + 1); stars.push({ x: xm, y: ym - r, r: r, k: X.length - 1 }); }
+          cubic([xm, ym, xm + (xb - xm) * 0.55, ym, xb, ym, xb, yb], i + 1);
+          pieces.push({ k0: k0, k1: X.length - 1 }); ends.push(X.length - 1);
+        }
+        // each section's run plus its crossing gets exactly its own height of scroll, so Pip never drifts far from mid-screen
+        for (var e = 0, kp = 0, V = U.slice(); e < ends.length; e++) {
+          var ke = ends[e], sc = (Y[ke] - Y[kp]) / Math.max(1, V[ke] - V[kp]);
+          for (var q = kp + 1; q <= ke; q++) U[q] = U[kp] + (V[q] - V[kp]) * sc;
+          kp = ke;
+        }
+
+        var H = body.offsetHeight, wO = big ? 7 : 5, wC = big ? 3.5 : 2.5, out = '';
+        pieces.forEach(function (p) {
+          var d = 'M' + X[p.k0].toFixed(1) + ' ' + Y[p.k0].toFixed(1);
+          for (var k = p.k0 + 1; k <= p.k1; k++) d += 'L' + X[k].toFixed(1) + ' ' + Y[k].toFixed(1);
+          out += '<g class="tr-p off"><path class="tr-o" d="' + d + '" pathLength="1" stroke-dasharray="1 1" stroke-width="' + wO + '"/>' +
+            '<path class="tr-c" d="' + d + '" pathLength="1" stroke-dasharray="1 1" stroke-width="' + wC + '"/></g>';
+        });
+        stars.forEach(function (s, k) {
+          out += '<g class="tr-star" transform="translate(' + s.x.toFixed(1) + ' ' + s.y.toFixed(1) + ') scale(' + (s.r / 30).toFixed(3) + ')"><g>' +
+            '<path d="M20 2c2 11 7 16 18 18-11 2-16 7-18 18-2-11-7-16-18-18C13 18 18 13 20 2z" transform="translate(-20 -20)" fill="' + PCOL[(k + 1) % 4] + '" stroke="#1A120B" stroke-width="2.5" stroke-linejoin="round"/></g></g>';
+        });
+        out += '<circle class="tr-pad" cx="' + xl.toFixed(1) + '" cy="' + y0.toFixed(1) + '" r="' + (pz * 0.62).toFixed(1) + '"/>';
+        if (!onMark) out += '<circle class="tr-pad" cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="' + (pz * 0.62).toFixed(1) + '"/>';
+        trail.style.height = H + 'px';
+        trail.innerHTML = '<svg width="' + vw + '" height="' + H + '" viewBox="0 0 ' + vw + ' ' + H + '">' + out + '</svg>';
+        var gs = trail.querySelectorAll('.tr-p'), ss = trail.querySelectorAll('.tr-star');
+        pieces.forEach(function (p, k) { p.el = gs[k]; p.f = -1; });
+        stars.forEach(function (s, k) { s.el = ss[k]; s.hit = false; });
+        JX = X; JY = Y; JL = L; JU = U; JS = S; JC = C; jU = U[U.length - 1]; jY0 = y0; jYE = ey;
+        jR0 = big ? 0.6 : 0.56; jR1 = Math.max(0.1, Math.min(0.9, (ey - jMax) / vh));
+        jOn = true; uc = -1; jCi = -1; landed = false; pg.classList.remove('landed'); pg.classList.add('on');
+        jKick();
+      }
+
+      function jFrame() {
+        jRaf = 0;
+        pinUpdate();
+        if (!jOn) return;
+        // where Pip should be: a point that rides a little below mid-screen and reaches the landing spot exactly at the last scroll
+        var sy = W.scrollY || html.scrollTop, vh = W.innerHeight, p = Math.max(0, Math.min(1, sy / jMax));
+        var ut = jU * Math.max(0, Math.min(1, (sy + vh * (jR0 + (jR1 - jR0) * p) - jY0) / (jYE - jY0)));
+        uc = uc < 0 ? ut : uc + (ut - uc) * 0.2;
+        if (Math.abs(ut - uc) < 0.5) uc = ut;
+        var lo = 0, hi = JU.length - 1;
+        while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (JU[mid] <= uc) lo = mid; else hi = mid; }
+        var t = JU[hi] > JU[lo] ? Math.max(0, Math.min(1, (uc - JU[lo]) / (JU[hi] - JU[lo]))) : 0;
+        var x = JX[lo] + (JX[hi] - JX[lo]) * t, y = JY[lo] + (JY[hi] - JY[lo]) * t, l = JL[lo] + (JL[hi] - JL[lo]) * t, sp = JS[lo] + (JS[hi] - JS[lo]) * t;
+        // the trail draws itself up to Pip (only pieces whose share changed are touched)
+        for (var i = 0; i < pieces.length; i++) {
+          var pc = pieces[i], f = Math.max(0, Math.min(1, (l - JL[pc.k0]) / Math.max(1, JL[pc.k1] - JL[pc.k0])));
+          f = Math.round(f * 2000) / 2000;
+          if (f !== pc.f) { pc.f = f; pc.el.style.setProperty('--o', (1 - f).toFixed(4)); pc.el.classList.toggle('off', f <= 0); }
+        }
+        for (i = 0; i < stars.length; i++) { var h = lo >= stars[i].k; if (h !== stars[i].hit) { stars[i].hit = h; stars[i].el.classList.toggle('hit', h); } }
+        // Pip leans into its direction, stretches with speed, flips through each loop and looks where it is going
+        var dx = x - pX, dy = y - pY, v = Math.sqrt(dx * dx + dy * dy), sx = y - sy; pX = x; pY = y;
+        if (v > 400) { dx = dy = v = 0; } // a rebuild or a jump: no stretch
+        lean += (Math.max(-28, Math.min(28, dx * 1.6)) - lean) * 0.25;
+        var k = Math.min(0.32, v / 70), th = Math.atan2(dy, dx) * 57.2958;
+        var tr = 'translate3d(' + x.toFixed(1) + 'px,' + sx.toFixed(1) + 'px,0)';
+        if (k > 0.01) tr += ' rotate(' + th.toFixed(1) + 'deg) scale(' + (1 + k).toFixed(3) + ',' + (1 - k * 0.55).toFixed(3) + ') rotate(' + (-th).toFixed(1) + 'deg)';
+        pg.style.transform = tr + ' rotate(' + (lean + sp).toFixed(1) + 'deg)';
+        if (v > 0.3) { pg.style.setProperty('--lx', (dx / v * 11).toFixed(1) + 'px'); pg.style.setProperty('--ly', (dy / v * 11).toFixed(1) + 'px'); }
+        var ci = JC[lo]; if (ci !== jCi) { jCi = ci; pg.style.setProperty('--pc', PCOL[ci % PCOL.length]); }
+        var end = uc >= jU - 1;
+        if (end !== landed) { landed = end; pg.classList.toggle('landed', end); if (end) { sparkN++; jSpark(x, sx, 14, 30, 40); } }
+        if (v > 12 && !lite() && ++sparkN % 3 === 0) jSpark(x - dx, sx - dy, 2, 8, 14);
+        if (uc !== ut || Math.abs(lean) > 0.4 || v > 0.05) jRaf = requestAnimationFrame(jFrame);
+      }
+      function jKick() { if (!jRaf) jRaf = requestAnimationFrame(jFrame); }
+      var jT = 0, lastBH = 0;
+      function jLater() { clearTimeout(jT); jT = setTimeout(function () { pinCheck(); jBuild(); }, 180); }
+      W.addEventListener('scroll', jKick, { passive: true });
+      W.addEventListener('resize', jLater);
+      W.addEventListener('load', jLater);
+      if (D.fonts && D.fonts.ready) D.fonts.ready.then(jLater);
+      if ('ResizeObserver' in W) new ResizeObserver(function () { var bh = body.offsetHeight; if (Math.abs(bh - lastBH) > 2) { lastBH = bh; jLater(); } }).observe(body);
+      pinCheck(); jBuild();
+    }
+
     /* ---------- confetti (a sent enquiry, a chat lead) */
     function confetti(from) {
       if (reduce || !D.body.animate) return;
