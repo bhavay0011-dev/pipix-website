@@ -38,9 +38,15 @@
 
     /* ---------- scroll: corner widgets wait for the first scroll; hero side words slide in (desktop) */
     var hero = D.querySelector('.hero'), lastP = -1, ticking = false;
+    var band = D.querySelector('.marquee'), lastO = -1, lastB = -1;
     function onScroll() {
       ticking = false;
-      var y = W.scrollY || html.scrollTop;
+      var y = W.scrollY || html.scrollTop, vh = W.innerHeight;
+      var bandTop = band ? band.getBoundingClientRect().top : 0; // read before any style write
+      var o = reduce ? 0 : Math.round(Math.min(1, y / (vh * 0.5)) * 100) / 100;
+      if (hero && o !== lastO) { lastO = o; hero.style.setProperty('--out', o); }
+      var b = reduce ? 1 : Math.round(Math.max(0, Math.min(1, (vh - bandTop) / (vh * 0.45))) * 100) / 100;
+      if (band && b !== lastB) { lastB = b; band.style.setProperty('--in', b); }
       var maxY = html.scrollHeight - W.innerHeight; // short pages that barely scroll still get the corner widgets
       body.classList.toggle('scrolled', maxY < 40 || y > Math.min(W.innerHeight * 0.2, (maxY - 20) * 0.5));
       if (hero && !reduce && !lite()) {

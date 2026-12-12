@@ -475,17 +475,13 @@ body.has-chat .wa-float{bottom:92px}
 /* marquee leans with scroll speed */
 .marquee-track span{display:inline-block;transform:skewX(var(--sk,0deg))}
 /* cursor follow (desktop with a mouse; site.js sets --mx and --my on the hero) */
-.hero-word>span:nth-child(1){left:calc(var(--mx,0) * -.05em);top:calc(var(--my,0) * -.05em)}
-.hero-word>span:nth-child(2){left:calc(var(--mx,0) * -.033em);top:calc(var(--my,0) * -.033em)}
-.hero-word>span:nth-child(3){left:calc(var(--mx,0) * -.017em);top:calc(var(--my,0) * -.017em)}
-.hero-word>span{transition:left .5s var(--ease),top .5s var(--ease)}
 .hero .st{transform:translate(calc(var(--mx,0) * var(--k,18px)),calc(var(--my,0) * var(--k,18px)));transition:transform .6s var(--ease)}
 .st-heart{--k:-26px}.st-play{--k:30px}.st-pen{--k:-14px}.st-star{--k:22px}
 /* magnetic buttons */
 .btn.mag{translate:var(--tx,0px) var(--ty,0px);transition:transform .2s var(--ease),box-shadow .2s var(--ease),background-color .2s,translate .35s var(--spring)}
 /* cards deal in from a slight tilt and wobble on hover */
-.js :is(.cards3,.svc-cards,.big-svc,.steps)>[data-reveal]:nth-child(3n+1){rotate:-4deg}
-.js :is(.cards3,.svc-cards,.big-svc,.steps)>[data-reveal]:nth-child(3n){rotate:4deg}
+.js :is(.cards3,.svc-cards,.big-svc,.steps)>[data-reveal]:not(.in):nth-child(3n+1){rotate:-4deg}
+.js :is(.cards3,.svc-cards,.big-svc,.steps)>[data-reveal]:not(.in):nth-child(3n){rotate:4deg}
 .js [data-reveal]{transition:opacity .7s var(--ease),transform .7s var(--ease),rotate .9s var(--spring)}
 .js [data-reveal].in{rotate:0deg}
 .card{transition:transform .35s var(--spring),box-shadow .25s var(--ease),rotate .35s var(--spring)}
@@ -511,7 +507,6 @@ li:nth-child(even)>a.card:hover{rotate:1.2deg}
 }
 
 /* ---------- 3D product flip: the hero phone opens on its back (the Pipix logo), turns to its screen, and flips again every 9s */
-.hero-word{perspective:1000px}
 @keyframes flipup{from{opacity:0;rotate:x 92deg}}
 .hero-obj{perspective:1500px}
 .flip{position:relative;width:100%;height:100%;transform-style:preserve-3d;
@@ -519,15 +514,41 @@ li:nth-child(even)>a.card:hover{rotate:1.2deg}
 .flip-in{position:relative;width:100%;height:100%;transform-style:preserve-3d}
 .js .flip-in{animation:pf-in 1.9s .35s cubic-bezier(.55,0,.2,1.12) both,pf-loop 9s 3.2s ease-in-out infinite}
 .face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.face.front{transform:translateZ(7px)}
-.face.back{transform:rotateY(180deg) translateZ(7px)}
+.flip{--t:12px}
+.face{overflow:hidden;border-radius:16.9%/9%}
+.face.front{transform:translateZ(var(--t))}
+.face.back{transform:rotateY(180deg) translateZ(var(--t))}
 .face .phone{display:block;width:100%;height:100%}
-.edge{position:absolute;top:7%;bottom:7%;width:14px;margin-left:-7px;background:var(--ink);border-radius:7px}
-.edge-l{left:1.5%;transform:rotateY(-90deg)}
-.edge-r{left:98.5%;transform:rotateY(90deg)}
+.edge{position:absolute;top:6%;bottom:6%;width:calc(var(--t) * 2);margin-left:calc(var(--t) * -1);background:var(--ink);border-radius:var(--t)}
+.edge-l{left:1.25%;transform:rotateY(-90deg)}
+.edge-r{left:98.75%;transform:rotateY(90deg)}
+.sl{position:absolute;inset:.67% 1.25%;border-radius:16%/8.4%;background:var(--ink);transform:translateZ(calc(var(--z) * var(--t)))}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;translate:-100% 0;
+  background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.34) 46%,rgba(255,255,255,.1) 54%,transparent 72%)}
+.js .face::after{animation:gl-in 1.9s .35s cubic-bezier(.55,0,.2,1.12) both,gl-loop 9s 3.2s ease-in-out infinite}
+@keyframes gl-in{0%,30%{translate:-100% 0}100%{translate:100% 0}}
+@keyframes gl-loop{0%,60%{translate:-100% 0}70%{translate:100% 0}70.1%,84%{translate:-100% 0}95%,100%{translate:100% 0}}
+@media (max-width:899px){.flip{--t:8px}.sl{display:none}}
 @keyframes pf-in{0%,30%{transform:rotateY(-180deg)}100%{transform:rotateY(0deg)}}
 @keyframes pf-loop{0%,60%{transform:rotateY(0deg)}70%,84%{transform:rotateY(180deg)}95%,100%{transform:rotateY(360deg)}}
 .logo{perspective:600px}
 .logo:hover .mark{animation:spinY .9s var(--spring)}
 @keyframes spinY{to{transform:rotateY(360deg)}}
 @media (prefers-reduced-motion:reduce){.hero-word>span{rotate:none}}
+
+/* ---------- 3D depth: the pipix layers sit at real depths and tilt as one block (cursor on desktop, a slow sway on touch);
+   scrolling flips the word up and away while the banner below stands up in its place (site.js sets --out and --in) */
+@property --mx{syntax:'<number>';inherits:true;initial-value:0}
+@property --my{syntax:'<number>';inherits:true;initial-value:0}
+.hero{perspective:1300px}
+.hero-word{transform-style:preserve-3d;transform-origin:50% 0;
+  transform:translateY(50%) rotateX(calc(var(--my) * -9deg)) rotateY(calc(var(--mx) * 13deg)) translateY(-50%);
+  rotate:x calc(var(--out,0) * -86deg);transition:transform .6s var(--ease)}
+.hero-word>span:nth-child(1){transform:translateZ(-.15em) translateY(.11em)}
+.hero-word>span:nth-child(2){transform:translateZ(-.1em) translateY(.074em)}
+.hero-word>span:nth-child(3){transform:translateZ(-.05em) translateY(.037em)}
+.flip{rotate:x calc(var(--out,0) * 22deg)}
+@media (hover:none),(max-width:899px){.hero-word{animation:sway 7s ease-in-out infinite alternate;transition:none}}
+@keyframes sway{0%{--mx:-.7;--my:.3}50%{--mx:.1;--my:-.35}100%{--mx:.75;--my:.25}}
+.marquee{perspective:700px;perspective-origin:50% -150%}
+.marquee-band{transform-origin:50% 100%;transform:rotateX(calc((1 - var(--in,1)) * 86deg))}
