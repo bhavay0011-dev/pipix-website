@@ -7,7 +7,7 @@ Type: client site (built by IVIA for Pipix)
 
 ## Status (2026-12-12)
 - [x] Phase 0: research done (see below)
-- [ ] Phase 0: brief gaps asked → BRIEF.md
+- [x] Phase 0: brief gaps asked (2 rounds) → BRIEF.md
 - [ ] Phase 1: design direction
 - [ ] Phase 2: build
 - [ ] Phase 3: SEO + GEO
@@ -27,6 +27,8 @@ Type: client site (built by IVIA for Pipix)
 ## Decisions
 - Brief from user: colourful, playful media & marketing agency.
 - Never invent stats, clients, reviews or prices. Never ask for passwords or keys.
+
+- Brief answers 2026-12-12: Pune; services = social media + content, branding + design, video + photo shoots; main action = enquiry form; contacts = placeholders; logo = design a playful wordmark; visuals = illustrations + stand-ins, no fake work; extras = AI chat, WhatsApp button, blog (3); no admin page; hosting = Pipix's own GitHub.
 
 ## Placeholders to fill
 (filled as the build goes)
