@@ -54,6 +54,10 @@ Type: client site (built by IVIA for Pipix)
     - "How a project with Pipix runs" holds still on wide screens (900px and up, when it fits one screen) while the four steps fly up one by one and their numbers spin in.
     - Scroll-scrubbed scenes (CSS scroll timelines, browsers without them simply skip): headings swing in from alternating sides, cards fly up at different speeds and tilts, a giant outlined "pipix" slides behind the dark statement, the closing orange banner grows from a dot, FAQ items slide in from alternating sides, side artwork floats against the scroll, inner-page hero art drifts away, and the footer wordmark rises into place.
     - Phones keep the trail, Pip, landing and scroll scenes, with a thinner trail; they skip the held steps and the speed sparks.
+  - Roll and transitions pass (user asked 2026-12-13 for "scroll animations with transition and roll somewhere from start to end"):
+    - Section transitions: each home and inner-page section shrinks into a rounded card on a dark stage as it leaves (held at its bottom edge) and grows back from a card as it arrives (held at its top edge). site.js sets `scale` and a rounded `clip-path` from scroll, adds `html.stage`, and gives every section a cream base so the stage only shows at the seams. Phones shrink less (7% vs 11%).
+    - Film reel: an orange film reel rolls along the bottom of the screen from the first scroll to the last, turning by the distance it travels and laying a colour film strip behind it. It starts off-screen left and stops just short of the chat button, with a little hop at the last scroll.
+    - Pip, the reel and the held steps measure layout positions (offsetTop and body.offsetHeight), not screen boxes, because the sections are scaled and the scroll scenes below the screen overhang the page by about 80px until they settle.
   - All of it switches off with "reduce motion".
 
 ## Design options shown (2026-12-12, MotionSites free plan: 3 free prompts)

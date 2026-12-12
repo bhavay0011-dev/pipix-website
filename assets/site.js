@@ -307,10 +307,12 @@
         var a = w.firstElementChild, b = w.lastElementChild, hc = b.offsetTop + b.offsetHeight - a.offsetTop; // layout sizes, no transforms
         var ok = !lite() && hc + 140 < W.innerHeight - 84;
         if (ok !== how.classList.contains('pin')) { how.classList.toggle('pin', ok); howT = []; }
+        howTop = absPos(how)[1]; howH = how.offsetHeight;
       }
-      function pinUpdate() {
+      var howTop = 0, howH = 1;
+      function pinUpdate(sy, vh) {
         if (!how || !how.classList.contains('pin')) return;
-        var r = how.getBoundingClientRect(), sp = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - W.innerHeight)));
+        var sp = Math.max(0, Math.min(1, (sy - howTop) / Math.max(1, howH - vh)));
         for (var i = 0; i < howLi.length; i++) {
           var t = Math.max(0, Math.min(1, (sp - 0.03 - i * 0.2) / 0.2));
           t = Math.round((1 - Math.pow(1 - t, 3)) * 1000) / 1000; // ease out
@@ -348,19 +350,19 @@
         jOn = false; pg.classList.remove('on'); trail.style.height = '0px'; trail.textContent = ''; pieces = []; stars = [];
         var secs = mainEl ? [].filter.call(mainEl.children, function (el) { return (el.tagName === 'SECTION' || el.classList.contains('sec')) && el.offsetHeight > 0; }) : [];
         var ft = D.querySelector('.ftr'), vw = html.clientWidth, vh = W.innerHeight, sy = W.scrollY || html.scrollTop;
-        jMax = html.scrollHeight - vh;
+        jMax = body.offsetHeight - vh;
         if (secs.length < 2 || !ft || jMax < vh * 1.2) return; // short pages keep still
         secs = secs.slice(1); // the trail starts under the hero
         var wrap = D.querySelector('main .sec .wrap, main .close .wrap'); if (!wrap) return;
-        var wr = wrap.getBoundingClientRect(), wcs = getComputedStyle(wrap);
-        var gl = wr.left + parseFloat(wcs.paddingLeft), gr = vw - wr.right + parseFloat(wcs.paddingRight), gut = Math.min(gl, gr);
+        var wp = absPos(wrap), wcs = getComputedStyle(wrap);
+        var gl = wp[0] + parseFloat(wcs.paddingLeft), gr = vw - wp[0] - wrap.offsetWidth + parseFloat(wcs.paddingRight), gut = Math.min(gl, gr);
         var pz = Math.round(Math.max(20, Math.min(64, gut * 0.84))), big = vw >= 900;
         var xl = Math.max(gl / 2, pz / 2 + 1), xr = vw - Math.max(gr / 2, pz / 2 + 1), amp = Math.max(0, Math.min(gut / 2 - pz / 2 - 6, 36));
         pg.style.setProperty('--pz', pz + 'px');
         // each block in page coordinates; the trail runs down the side gutters and crosses between blocks in their padding
         var bl = secs.concat([ft]).map(function (el) {
-          var r = el.getBoundingClientRect(), cs = getComputedStyle(el), pinned = el.classList.contains('pin');
-          return { t: r.top + sy, b: r.bottom + sy, pt: pinned ? 92 : parseFloat(cs.paddingTop) || 60, pb: pinned ? 32 : parseFloat(cs.paddingBottom) || 60 };
+          var et = absPos(el)[1], cs = getComputedStyle(el), pinned = el.classList.contains('pin');
+          return { t: et, b: et + el.offsetHeight, pt: pinned ? 92 : parseFloat(cs.paddingTop) || 60, pb: pinned ? 32 : parseFloat(cs.paddingBottom) || 60 };
         });
         var n = bl.length - 1, side = function (i) { return i % 2 ? xr : xl; };
         // landing spot: on top of the footer wordmark's last letter when that shows on the last screen, else a pad on the last screen
@@ -451,12 +453,79 @@
         jKick();
       }
 
+      // section transitions: each section shrinks into a rounded card on a dark stage as it leaves (held at its bottom edge)
+      // and grows back from a card as it arrives (held at its top edge), so every seam turns into two cards passing
+      var stage = [];
+      function secMeasure() {
+        stage = mainEl ? [].filter.call(mainEl.children, function (el) { return el.tagName === 'SECTION' && el.offsetHeight > 0; })
+          .map(function (el) { return { el: el, t: absPos(el)[1], h: el.offsetHeight, k: '' }; }) : [];
+        if (stage.length < 2) stage = [];
+        html.classList.toggle('stage', stage.length > 0);
+      }
+      function secUpdate(sy, vh) {
+        var band = vh * 0.5, sk = lite() ? 0.07 : 0.11, sr = lite() ? 22 : 40;
+        for (var i = 0; i < stage.length; i++) {
+          var s = stage[i], top = s.t - sy, bot = top + s.h;
+          var a = i ? Math.max(0, Math.min(1, (top - vh + band) / band)) : 0, b = Math.max(0, Math.min(1, (vh - bot) / band));
+          var e = Math.max(a, b); e = Math.round(e * e * (3 - 2 * e) * 1000) / 1000;
+          var vis = top < vh && bot > 0, key = e + (b > a ? 'b' : 't') + (vis ? 1 : 0);
+          if (key === s.k) continue;
+          s.k = key;
+          var st = s.el.style;
+          if (!e) { st.scale = st.clipPath = st.transformOrigin = st.willChange = ''; continue; }
+          st.willChange = vis ? 'transform' : '';
+          st.transformOrigin = b > a ? '50% 100%' : '50% 0';
+          st.scale = (1 - sk * e).toFixed(4);
+          st.clipPath = 'inset(0 round ' + (sr * e).toFixed(1) + 'px)';
+        }
+      }
+
+      // the film reel: rolls along the bottom of the screen from the first scroll to the last (turning by the distance it travels)
+      // and lays a film strip behind it
+      var reel = D.createElement('div');
+      reel.className = 'reel'; reel.setAttribute('aria-hidden', 'true');
+      reel.innerHTML = '<div class="reel-lay"><i class="reel-film"></i></div><div class="reel-w"><svg viewBox="-50 -50 100 100">' +
+        '<circle r="45" fill="#EC612C" stroke="#1A120B" stroke-width="6"/><circle r="33" fill="none" stroke="#FFD23F" stroke-width="5" stroke-dasharray="9 7"/>' +
+        [0, 72, 144, 216, 288].map(function (d) { var a = d / 57.2958; return '<circle cx="' + (Math.cos(a) * 22).toFixed(1) + '" cy="' + (Math.sin(a) * 22).toFixed(1) + '" r="9.5" fill="#FFF4E8" stroke="#1A120B" stroke-width="4"/>'; }).join('') +
+        '<circle r="7" fill="#1A120B"/><circle r="2.6" fill="#FFF4E8"/></svg></div>';
+      body.appendChild(reel);
+      var rLay = reel.firstChild, rFilm = rLay.firstChild, rW = reel.lastChild, rSvg = rW.firstChild, rR = 32, rEnd = 0, rVW = 0, rMax = 1, rc = NaN, rLast = '', rDone = false;
+      var rCb = null, rObs = 'ResizeObserver' in W && new ResizeObserver(function () { reelMeasure(); jKick(); }); // the chat button's width settles when its font loads
+      function reelMeasure() {
+        rVW = html.clientWidth; rR = rVW < 900 ? 22 : 32; rMax = Math.max(1, body.offsetHeight - W.innerHeight); // layout height: scroll scenes below the screen overhang it until they settle
+        var cb = D.getElementById('pc-launch');
+        if (cb && cb !== rCb && rObs) { rCb = cb; rObs.observe(cb); }
+        rEnd = cb && cb.offsetWidth ? cb.offsetLeft - rR - 12 : rVW - rR - 16; // stops short of the chat button
+        reel.style.setProperty('--rd', rR * 2 + 'px');
+        reel.classList.toggle('on', rMax > W.innerHeight * 0.5);
+        rc = NaN; rLast = '';
+      }
+      function reelUpdate(sy) {
+        if (!reel.classList.contains('on')) return false;
+        var p = Math.max(0, Math.min(1, sy / rMax)), xt = -rR + (rEnd + rR) * p;
+        rc = rc !== rc ? xt : rc + (xt - rc) * 0.2;
+        if (Math.abs(xt - rc) < 0.3) rc = xt;
+        var k = rc.toFixed(1);
+        if (k !== rLast) {
+          rLast = k;
+          rW.style.transform = 'translate3d(' + k + 'px,0,0)';
+          rSvg.style.rotate = (rc / rR * 57.2958).toFixed(1) + 'deg'; // rolls without slipping
+          rLay.style.transform = 'translate3d(' + (rc - rVW).toFixed(1) + 'px,0,0)'; rFilm.style.transform = 'translate3d(' + (rVW - rc).toFixed(1) + 'px,0,0)';
+        }
+        var done = p > 0.995; if (done !== rDone) { rDone = done; reel.classList.toggle('done', done); }
+        return rc !== xt;
+      }
+
       function jFrame() {
         jRaf = 0;
-        pinUpdate();
-        if (!jOn) return;
+        var sy = W.scrollY || html.scrollTop, vh = W.innerHeight;
+        pinUpdate(sy, vh); secUpdate(sy, vh);
+        var more = reelUpdate(sy);
+        if ((jOn && jRide(sy, vh)) || more) jRaf = requestAnimationFrame(jFrame);
+      }
+      function jRide(sy, vh) {
         // where Pip should be: a point that rides a little below mid-screen and reaches the landing spot exactly at the last scroll
-        var sy = W.scrollY || html.scrollTop, vh = W.innerHeight, p = Math.max(0, Math.min(1, sy / jMax));
+        var p = Math.max(0, Math.min(1, sy / jMax));
         var ut = jU * Math.max(0, Math.min(1, (sy + vh * (jR0 + (jR1 - jR0) * p) - jY0) / (jYE - jY0)));
         uc = uc < 0 ? ut : uc + (ut - uc) * 0.2;
         if (Math.abs(ut - uc) < 0.5) uc = ut;
@@ -484,17 +553,17 @@
         var end = uc >= jU - 1;
         if (end !== landed) { landed = end; pg.classList.toggle('landed', end); if (end) { sparkN++; jSpark(x, sx, 14, 30, 40); } }
         if (v > 12 && !lite() && ++sparkN % 3 === 0) jSpark(x - dx, sx - dy, 2, 8, 14);
-        if (uc !== ut || Math.abs(lean) > 0.4 || v > 0.05) jRaf = requestAnimationFrame(jFrame);
+        return uc !== ut || Math.abs(lean) > 0.4 || v > 0.05;
       }
       function jKick() { if (!jRaf) jRaf = requestAnimationFrame(jFrame); }
       var jT = 0, lastBH = 0;
-      function jLater() { clearTimeout(jT); jT = setTimeout(function () { pinCheck(); jBuild(); }, 180); }
+      function jLater() { clearTimeout(jT); jT = setTimeout(function () { pinCheck(); secMeasure(); reelMeasure(); jBuild(); jKick(); }, 180); }
       W.addEventListener('scroll', jKick, { passive: true });
       W.addEventListener('resize', jLater);
       W.addEventListener('load', jLater);
       if (D.fonts && D.fonts.ready) D.fonts.ready.then(jLater);
       if ('ResizeObserver' in W) new ResizeObserver(function () { var bh = body.offsetHeight; if (Math.abs(bh - lastBH) > 2) { lastBH = bh; jLater(); } }).observe(body);
-      pinCheck(); jBuild();
+      pinCheck(); secMeasure(); reelMeasure(); jBuild(); jKick();
     }
 
     /* ---------- confetti (a sent enquiry, a chat lead) */
