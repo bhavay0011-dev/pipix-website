@@ -64,6 +64,7 @@ Type: client site (built by IVIA for Pipix)
 - Search Console: a DNS TXT record at GoDaddy (Pipix adds it).
 
 ## Test link (2026-12-12)
-- Repo to create: bhavay0011-dev/pipix-website (public, needed for free GitHub Pages). Auto mode refused creating a public repo, so the user runs `sh ~/ivia-sites/publish-pipix-test.sh`.
+- Repo: bhavay0011-dev/pipix-website (public, needed for free GitHub Pages), created 2026-12-12 by the user running `sh ~/ivia-sites/publish-pipix-test.sh` (auto mode refuses creating a public repo). Rerun the same script to refresh the test copy.
+- Live 2026-12-12 with the animation-heavy version (v5): 14 pages on desktop and phone load with no errors, no failed requests and no sideways scroll.
 - main = this folder as it is (for pipix.in later). gh-pages = a test copy made by make_test.py: links under /pipix-website/, noindex, no CNAME.
 - Test URL: https://bhavay0011-dev.github.io/pipix-website/
