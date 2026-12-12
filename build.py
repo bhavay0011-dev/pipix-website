@@ -251,7 +251,8 @@ def render(p):
         body = body.replace('{{date}}', f'<time datetime="{pub}">{nice(pub)}</time>' + (f' · updated <time datetime="{mod}">{nice(mod)}</time>' if mod != pub else ''))
     url = D + p['url']
     robots = 'noindex, follow' if p.get('noindex') else 'index, follow, max-image-preview:large'
-    chat = f'<script src="/assets/chat.js?v={V}" defer></script>' if CFG.get('chat', True) else ''
+    chat = (f'<script src="/assets/chat.js?v={V}" defer data-email="{EMAIL}" data-wa="{WA}" data-form="{CFG.get("form_endpoint", "")}" '
+            f'data-ai="{CFG.get("chat_ai_url", "")}" data-kb="/assets/chat-kb.js?v={V}"></script>') if CFG.get('chat', True) else ''
     return f'''<!doctype html>
 <html lang="en-IN">
 <head>
@@ -297,6 +298,70 @@ def render(p):
 </html>
 '''
 
+def md_lite(h):
+    h = re.sub(r'\{\{[^}]+\}\}', '', h)
+    h = re.sub(r'<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>', lambda m: '[' + re.sub(r'<[^>]+>', '', m.group(2)) + '](' + m.group(1) + ')', h, flags=re.S)
+    h = re.sub(r'</?(strong|b)>', '**', h)
+    h = re.sub(r'<li>', '\n- ', h)
+    h = re.sub(r'</p>\s*<p>', '\n', h)
+    h = re.sub(r'<[^>]+>', '', h)
+    return html.unescape(re.sub(r'[ \t]+', ' ', h)).strip()
+
+
+def chat_kb():
+    """assets/chat-kb.js: every FAQ on the site plus a few hand-written answers, all from confirmed copy."""
+    entries, seen, start = [], set(), {}
+    lead = 'lead:Tell us about your brand'
+    for p in PAGES:
+        if p.get('noindex'):
+            continue
+        body = (SRC / (p['src'] + '.html')).read_text()
+        qs = []
+        for q, a in re.findall(r'<details class="faq-item"[^>]*>\s*<summary>(.*?)</summary>(.*?)</details>', body, re.S):
+            q = md_lite(q)
+            qs.append(q)
+            if q.lower() in seen:
+                continue
+            seen.add(q.lower())
+            e = {'id': re.sub(r'[^a-z0-9]+', '-', q.lower()).strip('-')[:40], 'k': q, 'q': [q.lower().rstrip('?')], 'title': q, 'a': md_lite(a), 'svc': p['src']}
+            if p['url'] != '/' and p['url'] not in e['a']:
+                e['link'], e['lt'] = p['url'], 'Open ' + p['llms']
+            entries.append(e)
+        if qs:
+            start[p['src']] = qs[:3] + [lead]
+    reach = []
+    if EMAIL: reach.append(f'email {EMAIL}')
+    if WA: reach.append(f'WhatsApp [{CFG.get("whatsapp_display") or WA}](https://wa.me/{WA})')
+    reach_t = ('You can ' + ' or '.join(reach) + ', or ' if reach else 'The quickest way is to ') + 'fill in the [enquiry form](/contact#enquiry). Tell us about your brand and what you need help with, and the team will get back to you.'
+    posts = [p for p in PAGES if p.get('post')]
+    entries += [
+        {'id': 'contact', 'k': 'contact reach email whatsapp phone number call message talk team', 'q': ['how do i contact you', 'contact details', 'whatsapp number', 'email address'], 'title': 'Contact Pipix', 'a': reach_t, 'act': 'lead', 'chips': [lead]},
+        {'id': 'work', 'k': 'work portfolio case studies examples clients past projects samples', 'q': ['can i see your work', 'do you have a portfolio', 'show me examples'], 'title': 'Pipix work',
+         'a': 'Pipix is putting its first case studies together for this site. Want to see examples of work like yours before then? Ask in the [enquiry form](/contact#enquiry) and the team will send them over.', 'link': '/work', 'lt': 'Open Work', 'chips': [lead, 'What does Pipix do?']},
+        {'id': 'blog', 'k': 'blog guides tips articles read learn', 'q': ['do you have a blog', 'any guides'], 'title': 'Pipix guides',
+         'a': 'Pipix has three guides so far:\n' + '\n'.join(f'- [{p["llms"]}]({p["url"]})' for p in posts), 'link': '/blog/', 'lt': 'Open the blog'},
+        {'id': 'hello', 'k': 'hi hello hey namaste good morning evening', 'q': ['hi', 'hello', 'hey'], 'title': '',
+         'a': 'Hi! Ask me about social media, branding, shoots or how a project with Pipix works.', 'chips': start.get('index', [])[:3]},
+        {'id': 'human', 'k': 'human person real someone speak agent team member', 'q': ['talk to a human', 'can i speak to someone'], 'title': 'Talk to the team',
+         'a': 'Of course. ' + reach_t, 'act': 'lead', 'chips': [lead]},
+    ]
+    kb = {
+        'v': V,
+        'stop': 'a an the is are am i me my we our us you your to of in on for and or it its this that what whats how do does did can could would should will be been with about at as by from have has any there their them they please tell know want need get some which who when where why ya hai kya ka ki ke mein ho se ko bhi aur also just really very so then than if but not no yes ok okay like into out up here more most other only own same too now help pls plz kindly',
+        'syn': {'insta': 'instagram', 'ig': 'instagram', 'fb': 'facebook', 'smm': 'social media', 'post': 'posting', 'posts': 'posting',
+                'price': 'cost', 'prices': 'cost', 'pricing': 'cost', 'fee': 'cost', 'fees': 'cost', 'charge': 'cost', 'charges': 'cost', 'rate': 'cost', 'rates': 'cost',
+                'quote': 'cost', 'budget': 'cost', 'kitna': 'cost', 'package': 'cost', 'packages': 'cost', 'expensive': 'cost',
+                'logo': 'logo brand', 'branding': 'brand identity', 'identity': 'brand identity', 'design': 'design', 'designer': 'design',
+                'video': 'video shoot', 'videos': 'video shoot', 'videography': 'video shoot', 'photo': 'photo shoot', 'photos': 'photo shoot', 'photography': 'photo shoot', 'photoshoot': 'photo shoot',
+                'reel': 'reels', 'located': 'based pune', 'location': 'based pune', 'office': 'based pune', 'address': 'based pune', 'city': 'based pune',
+                'portfolio': 'work', 'clients': 'work', 'start': 'start project', 'begin': 'start project', 'hire': 'start project'},
+        'entries': entries,
+        'start': dict(start, default=['What does Pipix do?', 'How much does it cost to work with Pipix?', 'Can I see your work?', lead]),
+        'fallback': "I'm not sure about that one, and I'd rather not guess. The Pipix team can answer it: tell us about your brand in the [enquiry form](/contact#enquiry).",
+    }
+    (ROOT / 'assets/chat-kb.js').write_text('/* Pipix chat knowledge base. Generated by build.py from the site\'s FAQs: edit the pages, then rebuild. */\nwindow.PIPIX_KB = ' + json.dumps(kb, ensure_ascii=False) + ';\n')
+
+
 def main():
     for p in PAGES:
         out = ROOT / (p['src'] + '.html')
@@ -322,6 +387,8 @@ def main():
 ## Pages
 {lines}
 ''')
+    if CFG.get('chat', True):
+        chat_kb()
     print(f'built {len(PAGES)} pages, v={V}')
 
 if __name__ == '__main__':

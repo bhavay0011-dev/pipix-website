@@ -387,3 +387,73 @@ body.has-chat .wa-float{bottom:92px}
 .art-404{width:min(380px,80%);margin:0 auto var(--s5)}
 .art-404 .art{filter:drop-shadow(0 6px 0 var(--ink))}
 .nf h1{font-size:clamp(2.3rem,5.2vw,4.6rem)}
+
+/* ---------- chat (Pip) */
+#pc-launch{position:fixed;right:20px;bottom:20px;z-index:45;display:flex;align-items:center;gap:10px;height:58px;padding:0 20px 0 8px;border-radius:999px;
+  background:var(--white);color:var(--ink);border:var(--line);box-shadow:0 4px 0 var(--ink);font:800 1rem/1 var(--body);cursor:pointer;
+  transition:transform .25s var(--ease),opacity .3s,visibility .3s,box-shadow .2s}
+#pc-launch:hover{transform:translateY(-3px)}
+#pc-launch:active{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+.pip-face{display:flex;align-items:center;justify-content:center;gap:5px;width:42px;height:42px;border-radius:50%;background:var(--orange);border:2px solid var(--ink);flex:none}
+.pip-face i{width:9px;height:12px;border-radius:50%;background:var(--white);border:2px solid var(--ink);position:relative}
+.pip-face i::after{content:"";position:absolute;left:1px;top:3px;width:3px;height:4px;border-radius:50%;background:var(--ink)}
+.js body.pc-open #pc-launch{opacity:1;visibility:visible;transform:none}
+#pc-launch.open .nm{display:none}
+#pc-launch.open{padding:0 8px}
+#pc{position:fixed;right:20px;bottom:92px;z-index:46;width:min(390px,calc(100vw - 24px));height:min(600px,calc(100svh - 120px));display:flex;flex-direction:column;
+  background:var(--cream);border:var(--line);border-radius:26px;box-shadow:0 8px 0 var(--ink);overflow:hidden;
+  opacity:0;transform:translateY(14px) scale(.98);transform-origin:100% 100%;transition:opacity .25s var(--ease),transform .3s var(--ease)}
+#pc.open{opacity:1;transform:none}
+#pc[hidden]{display:none}
+.pc-h{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;background:var(--orange);color:var(--white);border-bottom:var(--line)}
+.pc-av .pip-face{background:var(--sun)}
+.pc-t{flex:1;min-width:0;display:grid;line-height:1.2}
+.pc-t b{font-family:var(--display);font-weight:400;font-size:1.25rem}
+.pc-t em{font-style:normal;font-family:var(--body);font-weight:700;font-size:.8125rem}
+.pc-t small{font-size:.8125rem;font-weight:600;color:var(--ink)}
+.pc-hb{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--white);border:2px solid var(--ink);cursor:pointer}
+.pc-hb svg,.pc-send svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pc-m{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+.pc-msg{max-width:88%;padding:10px 14px;border-radius:18px;border:2px solid var(--ink);font-size:.9375rem;line-height:1.5;animation:pcin .35s var(--ease) both}
+.pc-msg p+p,.pc-msg p+ul,.pc-msg ul+p{margin-top:6px}
+.pc-msg ul{padding-left:1.1em;display:grid;gap:3px}
+.pc-msg a{font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.pc-msg.b{align-self:flex-start;background:var(--white);border-bottom-left-radius:6px}
+.pc-msg.u{align-self:flex-end;background:var(--ink);color:var(--white);border-bottom-right-radius:6px}
+.pc-go{align-self:flex-start;font-weight:800;font-size:.875rem;padding:6px 12px;border-radius:999px;background:var(--lime);border:2px solid var(--ink)}
+.pc-typing{align-self:flex-start;display:flex;gap:4px;padding:12px 14px;border-radius:18px;background:var(--white);border:2px solid var(--ink)}
+.pc-typing i{width:7px;height:7px;border-radius:50%;background:var(--ink);animation:pcdot 1s ease-in-out infinite}
+.pc-typing i:nth-child(2){animation-delay:.15s}.pc-typing i:nth-child(3){animation-delay:.3s}
+.pc-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+.pc-chips:empty{display:none}
+.pc-chip{font:700 .8125rem/1.25 var(--body);padding:7px 12px;border-radius:999px;background:var(--white);border:2px solid var(--ink);cursor:pointer;text-align:left}
+.pc-chip:hover{background:var(--sun)}
+.pc-chip.hot{background:var(--orange);color:var(--white)}
+.pc-chip.hot:hover{background:var(--orange-deep)}
+.pc-f{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-top:var(--line);background:var(--white)}
+.pc-f textarea{flex:1;min-height:0;width:auto;resize:none;border:0;background:transparent;font:500 1rem/1.4 var(--body);padding:8px 4px;max-height:110px;color:var(--ink)}
+.pc-f textarea:focus{outline:none}
+.pc-f:focus-within{box-shadow:inset 0 3px 0 var(--sky)}
+.pc-send{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--lime);border:2px solid var(--ink);cursor:pointer}
+.pc-send:disabled{opacity:.45;cursor:default}
+.pc-ft{display:flex;justify-content:space-between;gap:10px;padding:8px 14px;font-size:.75rem;font-weight:600;color:var(--muted);background:var(--white);border-top:1px solid #0000001a}
+.pc-ft a{color:var(--ink);font-weight:800;text-decoration:underline;white-space:nowrap}
+.pc-lead{align-self:stretch;display:grid;gap:8px;padding:14px;border-radius:18px;background:var(--sun);border:2px solid var(--ink)}
+.pc-lead input{width:100%;font:500 .9375rem var(--body);padding:10px 12px;border-radius:12px;border:2px solid var(--ink);background:var(--white)}
+.pc-lead .row{display:flex;gap:8px}
+.pc-lead button{font:800 .875rem var(--body);padding:9px 16px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--white);cursor:pointer}
+.pc-lead .x{background:var(--white);color:var(--ink)}
+.pc-lead .err{font-size:.8125rem;font-weight:700;color:var(--orange-deep)}
+.pc-lead .err:empty{display:none}
+/* above the fixed header (60) so the panel is never covered; hidden while the menu is open */
+#pc-launch,#pc{z-index:61}
+.js body.menu-open #pc-launch,body.menu-open #pc,body.menu-open .wa-float{opacity:0;visibility:hidden}
+@media (max-width:600px){
+  #pc{right:12px;left:12px;width:auto;bottom:84px;height:calc(100svh - 104px)}
+  #pc-launch{right:14px;bottom:14px}
+  body.has-chat .wa-float{right:14px;bottom:84px}
+  body.pc-open .wa-float{opacity:0;visibility:hidden}
+}
+@keyframes pcin{from{opacity:0;translate:0 10px}}
+@keyframes pcdot{50%{translate:0 -4px}}
+@media (prefers-reduced-motion:reduce){#pc,.pc-msg,.pc-typing i{transition:none;animation:none}}

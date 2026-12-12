@@ -10,5 +10,6 @@
   "facebook": "",
   "youtube": "",
   "form_endpoint": "",
-  "chat": true
+  "chat": true,
+  "chat_ai_url": ""
 }
