@@ -97,12 +97,21 @@
     }
     if (!reduce) {
       // headings: words hop in one by one
-      var heads = [].filter.call(D.querySelectorAll('.sec-head h2,.close h2,.nf h1'), function (h) { return !h.children.length; });
+      var heads = [].filter.call(D.querySelectorAll('.sec-head h2,.close h2,.nf h1,.phero h1,.split h2'), function (h) { return !h.children.length; });
       if ('IntersectionObserver' in W) {
         var hio = new IntersectionObserver(function (es) {
           es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('go'); hio.unobserve(en.target); } });
         }, { threshold: 0.3 });
-        heads.forEach(function (h) { words(h, 'wpop'); hio.observe(h); });
+        heads.forEach(function (h) {
+          h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim());
+          var j = 0;
+          [].forEach.call(words(h, 'cpop'), function (w) {
+            w.setAttribute('aria-hidden', 'true');
+            var t = w.textContent; w.textContent = '';
+            for (var k = 0; k < t.length; k++) { var c = D.createElement('span'); c.className = 'c'; c.textContent = t[k]; c.style.setProperty('--j', Math.min(j++, 40)); w.appendChild(c); }
+          });
+          hio.observe(h);
+        });
       }
 
       // statement: words light up as it scrolls through
@@ -118,19 +127,24 @@
 
       // marquee: runs faster and leans while you scroll
       var mq = D.querySelector('.marquee-track'), mqA = mq && mq.getAnimations ? mq.getAnimations()[0] : null;
-      var lastY = W.scrollY, lastT = performance.now(), vel = 0, spin = false;
+      var lastY = W.scrollY, lastT = performance.now(), vel = 0, spin = false, xbA = [];
       function kick() {
         var now = performance.now(), dy = W.scrollY - lastY, dt = Math.max(16, now - lastT);
         lastY = W.scrollY; lastT = now;
         vel = Math.max(-60, Math.min(60, vel * 0.6 + (dy / dt) * 16 * 0.4));
-        if (!spin && mqA) { spin = true; requestAnimationFrame(settle); }
+        if (!spin && (mqA || xbA.length)) { spin = true; requestAnimationFrame(settle); }
       }
       function settle() {
         vel *= 0.92;
-        mqA.playbackRate = 1 + Math.min(5, Math.abs(vel) / 8);
-        mq.style.setProperty('--sk', (Math.max(-8, Math.min(8, -vel / 4))).toFixed(2) + 'deg');
+        var rate = 1 + Math.min(5, Math.abs(vel) / 8), sk = (Math.max(-8, Math.min(8, -vel / 4))).toFixed(2) + 'deg';
+        if (mqA) { mqA.playbackRate = rate; mq.style.setProperty('--sk', sk); }
+        for (var q = 0; q < xbA.length; q++) { xbA[q].a.playbackRate = rate; xbA[q].el.style.setProperty('--sk', sk); }
         if (Math.abs(vel) > 0.05) requestAnimationFrame(settle);
-        else { spin = false; vel = 0; mqA.playbackRate = 1; mq.style.setProperty('--sk', '0deg'); }
+        else {
+          spin = false; vel = 0;
+          if (mqA) { mqA.playbackRate = 1; mq.style.setProperty('--sk', '0deg'); }
+          for (var q = 0; q < xbA.length; q++) { xbA[q].a.playbackRate = 1; xbA[q].el.style.setProperty('--sk', '0deg'); }
+        }
       }
       W.addEventListener('scroll', function () { light(); kick(); }, { passive: true });
       W.addEventListener('resize', light);
@@ -138,7 +152,7 @@
 
       // desktop with a mouse: stickers and the pipix layers follow the cursor, big buttons pull toward it
       if (fine) {
-        var mx = 0, my = 0, raf = 0, lastM = '';
+        var mx = 0, my = 0, raf = 0, lastM = '', pips = D.querySelectorAll('.art-pip');
         D.addEventListener('pointermove', function (e) {
           mx = e.clientX / W.innerWidth * 2 - 1; my = e.clientY / W.innerHeight * 2 - 1;
           if (!raf) raf = requestAnimationFrame(follow);
@@ -149,6 +163,7 @@
           if (key === lastM) return; lastM = key; // skip writes when nothing moved
           var pl = D.getElementById('pc-launch'); // the chat button's eyes look at the cursor
           if (pl) { pl.style.setProperty('--mx', mx.toFixed(2)); pl.style.setProperty('--my', my.toFixed(2)); }
+          for (var q = 0; q < pips.length; q++) { pips[q].style.setProperty('--mx', mx.toFixed(2)); pips[q].style.setProperty('--my', my.toFixed(2)); }
           if (lite() || !hero || W.scrollY > hero.offsetHeight) return;
           hero.style.setProperty('--mx', mx.toFixed(3)); hero.style.setProperty('--my', my.toFixed(3));
         }
@@ -162,6 +177,119 @@
           });
           b.addEventListener('pointerleave', function () { b.style.setProperty('--tx', '0px'); b.style.setProperty('--ty', '0px'); });
         });
+      }
+    }
+
+    /* ---------- animation-heavy layer (2026-12-12); nothing here runs under reduced motion */
+    if (!reduce) {
+      // two crossing marquee bands ride over the top of the footer (added here so they stay out of the page text)
+      var ftr = D.querySelector('.ftr');
+      if (ftr) {
+        var XW = ['Social media', 'Branding', 'Shoots', 'Reels', 'Logos', 'Content calendars', 'Product photos', 'Ad films'];
+        var xrow = function (ws) { return '<span>' + ws.join(' <i>✦</i> ') + ' <i>✦</i></span>'; };
+        var xb = D.createElement('div'); xb.className = 'xbands'; xb.setAttribute('aria-hidden', 'true');
+        xb.innerHTML = '<div class="xb xb1"><div class="xb-track">' + Array(7).join(xrow(XW)) + '</div></div>' +
+          '<div class="xb xb2"><div class="xb-track">' + Array(7).join(xrow(XW.slice().reverse())) + '</div></div>';
+        ftr.parentNode.insertBefore(xb, ftr);
+      }
+      // marquee bands react to scroll speed like the hero band
+      [].forEach.call(D.querySelectorAll('.xb-track'), function (t) {
+        var a = t.getAnimations ? t.getAnimations()[0] : null; if (a) xbA.push({ el: t, a: a, base: a.playbackRate });
+      });
+
+      // footer wordmark: letters hop once when it comes into view
+      var fm = D.querySelector('.ftr-mark');
+      [].forEach.call(D.querySelectorAll('.logo .mark>span,.ftr-mark .mark>span'), function (s) {
+        var t = s.textContent; s.textContent = '';
+        for (var k = 0; k < t.length; k++) { var b = D.createElement('b'); b.textContent = t[k]; b.style.setProperty('--k', k); s.appendChild(b); }
+      });
+      if (fm && 'IntersectionObserver' in W) {
+        var fio = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { fm.classList.add('go'); fio.disconnect(); } }, { threshold: 0.6 });
+        fio.observe(fm);
+      }
+
+      // links roll their text on hover
+      [].forEach.call(D.querySelectorAll('.ftr ul a,.m-links a'), function (a) {
+        if (a.children.length || !a.textContent.trim()) return;
+        var t = a.textContent.trim(), r = D.createElement('span'), s1 = D.createElement('span'), s2 = D.createElement('span');
+        r.className = 'roll'; s1.textContent = t; s2.textContent = t; s2.setAttribute('aria-hidden', 'true');
+        r.appendChild(s1); r.appendChild(s2); a.textContent = ''; a.appendChild(r);
+      });
+
+      // floating shapes in each section's top and bottom padding
+      var SH = [
+        '<path d="M20 2c2 11 7 16 18 18-11 2-16 7-18 18-2-11-7-16-18-18C13 18 18 13 20 2z" fill="F" stroke="#1A120B" stroke-width="2.5" stroke-linejoin="round"/>',
+        '<circle cx="20" cy="20" r="13" fill="none" stroke="F" stroke-width="7"/><circle cx="20" cy="20" r="16.5" fill="none" stroke="#1A120B" stroke-width="1.6"/><circle cx="20" cy="20" r="9.5" fill="none" stroke="#1A120B" stroke-width="1.6"/>',
+        '<path d="M4 26c5-10 9-10 12 0s7 10 12 0 7-10 10-2" fill="none" stroke="#1A120B" stroke-width="7" stroke-linecap="round"/><path d="M4 26c5-10 9-10 12 0s7 10 12 0 7-10 10-2" fill="none" stroke="F" stroke-width="3.6" stroke-linecap="round"/>',
+        '<path d="M15 3h10v12h12v10H25v12H15V25H3V15h12z" fill="F" stroke="#1A120B" stroke-width="2.5" stroke-linejoin="round"/>'
+      ], COL = ['#FFD23F', '#90EE90', '#89CFF0', '#FFFFFF', '#EC612C'];
+      [].forEach.call(D.querySelectorAll('.sec,.close,.phero'), function (sec, i) {
+        sec.classList.add('fx-host');
+        var spots = sec.classList.contains('phero') ? [['b', 'left:5%'], ['b', 'right:7%'], ['b', 'left:46%']] : [['t', 'left:4%'], ['b', 'right:5%'], ['t', 'right:22%']];
+        spots.forEach(function (sp, k) {
+          var c = COL[(i + k * 2) % COL.length], d = D.createElement('div');
+          if (sec.classList.contains('close') && c === '#EC612C') c = '#FFFFFF';
+          d.innerHTML = '<svg class="fx-sh ' + sp[0] + ' s' + (k + 1) + '" style="' + sp[1] + '" viewBox="0 0 40 40" aria-hidden="true">' + SH[(i + k) % SH.length].replace(/"F"/g, '"' + c + '"') + '</svg>';
+          sec.insertBefore(d.firstChild, sec.firstChild);
+        });
+      });
+
+      // a spinning badge by each closing call to action
+      [].forEach.call(D.querySelectorAll('.close'), function (c, i) {
+        var d = D.createElement('div');
+        d.innerHTML = '<svg class="cbadge" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="cb' + i + '" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1-84 0"/></defs>' +
+          '<circle cx="60" cy="60" r="57" fill="#FFD23F" stroke="#1A120B" stroke-width="3"/><text font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="12.5" fill="#1A120B">' +
+          '<textPath href="#cb' + i + '" textLength="262" lengthAdjust="spacing">TELL US ABOUT YOUR BRAND ✦ </textPath></text>' +
+          '<path d="M60 40c1.6 9 6 13.4 15 15-9 1.6-13.4 6-15 15-1.6-9-6-13.4-15-15 9-1.6 13.4-6 15-15z" fill="#EC612C" stroke="#1A120B" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+        c.appendChild(d.firstChild);
+      });
+
+      // a tap on a button throws a few sparks
+      var SPK = ['#EC612C', '#FFD23F', '#90EE90', '#89CFF0', '#FFFFFF'];
+      D.addEventListener('pointerdown', function (e) {
+        if (!D.body.animate || !e.target.closest || !e.target.closest('.btn,.menu-btn,.logo,.svc-card,.m-tile')) return;
+        for (var k = 0; k < 10; k++) {
+          var s = D.createElement('i'), a = k / 10 * Math.PI * 2 + Math.random() * 0.4, d = 34 + Math.random() * 34;
+          s.className = 'spark'; s.setAttribute('aria-hidden', 'true');
+          s.style.cssText = 'left:' + e.clientX + 'px;top:' + e.clientY + 'px;background:' + SPK[k % 5];
+          D.body.appendChild(s);
+          s.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(' + (Math.cos(a) * d).toFixed(1) + 'px,' + (Math.sin(a) * d).toFixed(1) + 'px) scale(0)' }],
+            { duration: 520 + Math.random() * 200, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = (function (el) { return function () { el.remove(); }; })(s);
+        }
+      }, { passive: true });
+
+      if (fine) {
+        // cards lean toward the mouse with a shine where it points
+        [].forEach.call(D.querySelectorAll('.svc-card,.card:not([data-reveal]),.m-tile'), function (c) {
+          c.classList.add('tilt');
+          c.addEventListener('pointermove', function (e) {
+            if (lite()) return;
+            var r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+            c.style.setProperty('--ry', ((px - 0.5) * 12).toFixed(2) + 'deg'); c.style.setProperty('--rx', ((0.5 - py) * 9).toFixed(2) + 'deg');
+            c.style.setProperty('--gx', (px * 100).toFixed(1) + '%'); c.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+          });
+          c.addEventListener('pointerleave', function () { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
+        });
+
+        // cursor follower: lags, stretches along its path, swells over links and buttons
+        var cur = D.createElement('div'); cur.className = 'cur'; cur.setAttribute('aria-hidden', 'true'); body.appendChild(cur);
+        var cx = -99, cy = -99, tx = -99, ty = -99, big = 0, bigT = 0, cRaf = 0;
+        D.addEventListener('pointermove', function (e) {
+          if (e.pointerType !== 'mouse') return;
+          tx = e.clientX; ty = e.clientY; if (cx < -90) { cx = tx; cy = ty; }
+          bigT = e.target.closest && e.target.closest('a,button,summary,label,[role="button"]') ? 1 : 0;
+          cur.classList.add('on');
+          if (!cRaf) cRaf = requestAnimationFrame(cLoop);
+        }, { passive: true });
+        html.addEventListener('mouseleave', function () { cur.classList.remove('on'); });
+        function cLoop() {
+          cRaf = 0;
+          var dx = tx - cx, dy = ty - cy; cx += dx * 0.22; cy += dy * 0.22; big += (bigT - big) * 0.2;
+          var v = Math.min(1, Math.sqrt(dx * dx + dy * dy) / 90), s = 1 + big * 2.6;
+          cur.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0) rotate(' + (Math.atan2(dy, dx) * 57.3).toFixed(1) + 'deg) scale(' +
+            (s * (1 + v * 0.6)).toFixed(3) + ',' + (s * (1 - v * 0.35)).toFixed(3) + ')';
+          if (Math.abs(dx) + Math.abs(dy) > 0.4 || Math.abs(bigT - big) > 0.01) cRaf = requestAnimationFrame(cLoop); // rests when the mouse rests
+        }
       }
     }
 

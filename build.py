@@ -282,7 +282,7 @@ def render(p):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
 <link rel="stylesheet" href="/assets/site.css?v={V}">
-<script>document.documentElement.classList.add('js');setTimeout(function(){{if(!window.__pipix)document.documentElement.classList.remove('js')}},3000)</script>
+<script>document.documentElement.classList.add('js');try{{if(!sessionStorage.pxi&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro');sessionStorage.pxi=1}}catch(e){{}}setTimeout(function(){{if(!window.__pipix)document.documentElement.classList.remove('js')}},3000)</script>
 <script type="application/ld+json">{schema(p, body)}</script>
 <script src="/assets/tracking.js?v={V}" defer></script>
 <script src="/assets/site.js?v={V}" defer></script>

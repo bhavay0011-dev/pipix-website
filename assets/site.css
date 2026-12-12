@@ -552,3 +552,159 @@ li:nth-child(even)>a.card:hover{rotate:1.2deg}
 @keyframes sway{0%{--mx:-.7;--my:.3}50%{--mx:.1;--my:-.35}100%{--mx:.75;--my:.25}}
 .marquee{perspective:700px;perspective-origin:50% -150%}
 .marquee-band{transform-origin:50% 100%;transform:rotateX(calc((1 - var(--in,1)) * 86deg))}
+
+/* =========================================================================
+   Animation-heavy layer (2026-12-12). Everything rests under reduced motion (global rule above + resets below).
+   ========================================================================= */
+
+/* first page of a visit: an orange curtain with the wordmark lifts, then a yellow one */
+html.intro body::before,html.intro body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;animation:curtain .72s cubic-bezier(.75,0,.2,1) both}
+html.intro body::before{background:var(--sun);animation-delay:.66s}
+html.intro body::after{content:"pipix";display:grid;place-items:center;background:var(--orange);color:var(--white);font-family:var(--display);
+  font-size:min(30vw,15rem);line-height:1;text-shadow:0 .035em 0 var(--lime),0 .07em 0 var(--sun),0 .105em 0 var(--sky);
+  animation:introword .55s var(--spring) both,curtain .72s .5s cubic-bezier(.75,0,.2,1) both}
+@keyframes curtain{to{translate:0 -102%}}
+@keyframes introword{from{letter-spacing:-.25em;scale:.7}}
+/* the hero waits for the curtain */
+.js.intro .hero-word>span:nth-child(1){animation-delay:1.02s}.js.intro .hero-word>span:nth-child(2){animation-delay:.93s}
+.js.intro .hero-word>span:nth-child(3){animation-delay:.84s}.js.intro .hero-word>span:nth-child(4){animation-delay:.75s}
+.js.intro .hero-obj{animation-delay:.95s}.js.intro .hero-l,.js.intro .hero-r{animation-delay:1.15s}
+.js.intro .flip-in,.js.intro .face::after{animation-delay:1.05s,3.9s}
+.js.intro .phero-in>*{animation-delay:.8s}.js.intro .phero-in>*:nth-child(2){animation-delay:.92s}
+
+/* hero stickers pop in one by one, then keep bobbing */
+@keyframes stpop{from{scale:0;opacity:0}}
+.js .st-camera{animation:stpop .7s .75s var(--spring) both,bob 5s 1.45s ease-in-out infinite alternate}
+.js .st-heart{animation:stpop .7s .9s var(--spring) both,bob 4.2s -1s ease-in-out infinite alternate}
+.js .st-play{animation:stpop .7s 1.05s var(--spring) both,bob 4.6s -2s ease-in-out infinite alternate}
+.js .st-pen{animation:stpop .7s 1.2s var(--spring) both,bob 5.4s -3s ease-in-out infinite alternate}
+.js .st-star{animation:stpop .7s 1.35s var(--spring) both,spin 14s linear infinite}
+.js.intro .st-camera{animation-delay:1.45s,2.15s}.js.intro .st-heart{animation-delay:1.6s,-1s}.js.intro .st-play{animation-delay:1.75s,-2s}
+.js.intro .st-pen{animation-delay:1.9s,-3s}.js.intro .st-star{animation-delay:2.05s,0s}
+
+/* headings: every letter springs up, and hops when the mouse touches it */
+.cpop .w{display:inline-block;white-space:nowrap}
+.cpop .c{display:inline-block;opacity:0;translate:0 .75em;rotate:16deg;scale:.35;
+  transition:opacity .3s var(--ease),translate .75s var(--spring),rotate .75s var(--spring),scale .75s var(--spring);transition-delay:calc(var(--j) * 22ms)}
+.cpop.go .c{opacity:1;translate:none;rotate:none;scale:none}
+@media (hover:hover) and (pointer:fine){.cpop.go .c:hover{translate:0 -.16em;rotate:-8deg;transition-delay:0s;transition-duration:.2s}}
+
+/* statement: the highlighted words land with a wobble as they light up */
+.wlit em.w{display:inline-block;transition:opacity .35s var(--ease),scale .6s var(--spring),rotate .6s var(--spring)}
+.wlit em.w:not(.on){scale:.55;rotate:-9deg}
+.wlit em.w.on:nth-of-type(2){rotate:2deg}.wlit em.w.on:nth-of-type(3){rotate:-2deg}
+
+/* service icons bob on a loop; cards tilt toward the mouse with a shine */
+@keyframes ibob{50%{translate:0 -7px}}
+.svc-card .svc-ico{animation:ibob 3s ease-in-out infinite}
+.svc-cards li:nth-child(2) .svc-ico{animation-delay:-1s}.svc-cards li:nth-child(3) .svc-ico{animation-delay:-2s}
+.tilt{position:relative}
+.tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s var(--ease);
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.5),transparent 55%)}
+.tilt:hover::after{opacity:1}
+.tilt.tilt:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-6px)}
+
+/* steps fall in like dominoes; their numbers spin in after */
+.js .steps>li[data-reveal]{transform-origin:50% 0;transition:opacity .5s var(--ease),transform 1s var(--spring),rotate .9s var(--spring)}
+.js .steps>li[data-reveal]:not(.in){transform:perspective(800px) rotateX(-80deg)}
+.js .steps .step-n{scale:0;rotate:-220deg;transition:scale .6s var(--spring),rotate .9s var(--spring)}
+.js .steps li.in .step-n{scale:1;rotate:0deg;transition-delay:.35s}
+.js .steps li.in:nth-child(2) .step-n{transition-delay:.45s}.js .steps li.in:nth-child(3) .step-n{transition-delay:.55s}.js .steps li.in:nth-child(4) .step-n{transition-delay:.65s}
+.js .steps li.in:hover .step-n{rotate:360deg;transition-delay:0s}
+
+/* pictures wipe up into view */
+@keyframes clipup{from{clip-path:inset(100% -16px -16px -16px round 40px)}to{clip-path:inset(-16px -16px -16px -16px round 40px)}}
+/* the clip sits on the picture, not the observed box: a clipped target never reports as visible */
+.js .split-art[data-reveal]>.art{clip-path:inset(100% -16px -16px -16px round 40px);transition:clip-path 1.1s .15s cubic-bezier(.7,0,.2,1)}
+.js .split-art[data-reveal].in>.art{clip-path:inset(-16px -16px -16px -16px round 40px)}
+.js .phero-in>.phero-art{animation:clipup 1.1s .2s cubic-bezier(.7,0,.2,1) both}
+.js.intro .phero-in>.phero-art{animation-delay:.95s}
+
+/* Pip squishes on a loop and its eyes follow the mouse */
+.art-pip .pip{transform-box:fill-box;transform-origin:50% 100%;animation:squish 2.4s ease-in-out infinite}
+@keyframes squish{0%,100%{scale:1 1}45%{scale:1.035 .965}60%{scale:.985 1.02}}
+.art-pip .pip-eyes circle{translate:calc(var(--mx,0) * 6px) calc(var(--my,0) * 5px);transition:translate .25s var(--ease)}
+
+/* FAQ answers slide open */
+.faq-item{interpolate-size:allow-keywords;transition:background-color .2s,rotate .35s var(--spring)}
+.faq-item::details-content{block-size:0;overflow:clip;transition:block-size .45s var(--ease),content-visibility .45s allow-discrete}
+.faq-item[open]::details-content{block-size:auto}
+.faq-item[open] p,.faq-item[open] ul{animation:rise .5s .05s var(--ease) both}
+.faq-item summary::after{transition:transform .45s var(--spring)}
+@media (hover:hover){.faq-item:hover{rotate:-.6deg}.faq-item:nth-child(even):hover{rotate:.6deg}}
+
+/* buttons wobble like jelly; a tap throws sparks */
+@keyframes jelly{0%,100%{scale:1 1}25%{scale:1.08 .92}50%{scale:.95 1.05}75%{scale:1.02 .98}}
+.btn:hover,.menu-btn:hover{animation:jelly .6s ease}
+.spark{position:fixed;z-index:96;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border:1.5px solid var(--ink);border-radius:50%;pointer-events:none}
+
+/* links roll their text on hover */
+.roll{display:inline-grid;overflow:hidden;vertical-align:top;padding-block:.1em;margin-block:-.1em}
+.roll>span{grid-area:1/1;transition:translate .38s var(--ease)}
+.roll>span+span{translate:0 110%}
+a:hover>.roll>span:first-child{translate:0 -110%}
+a:hover>.roll>span+span{translate:0 0}
+.ftr a:has(>.roll):hover{text-decoration:none}
+
+/* the menu opens as a growing circle from its button */
+.menu{clip-path:circle(0 at calc(100% - 80px) 42px);transition:clip-path .36s cubic-bezier(.7,0,.2,1),opacity .35s var(--ease),visibility 0s .36s}
+.menu.open{clip-path:circle(150vmax at calc(100% - 80px) 42px);transition:clip-path .75s cubic-bezier(.7,0,.2,1),opacity .2s var(--ease)}
+
+/* wordmark letters hop (logo on hover, footer when it comes into view and on hover); footer layers fan out */
+.mark b{display:inline-block;font-weight:inherit}
+@keyframes hop{40%{translate:0 -.2em;rotate:-7deg}70%{translate:0 .03em;rotate:2deg}}
+@keyframes hop2{40%{translate:0 -.2em;rotate:-7deg}70%{translate:0 .03em;rotate:2deg}}
+.logo:hover .mark b{animation:hop .6s ease both;animation-delay:calc(var(--k) * 55ms)}
+.ftr-mark.go .mark b{animation:hop2 .7s ease both;animation-delay:calc(var(--k) * 70ms)}
+.ftr-mark.go:hover .mark b{animation:hop .6s ease both;animation-delay:calc(var(--k) * 55ms)}
+.ftr-mark .mark>span{transition:transform .6s var(--spring)}
+.ftr-mark:hover .mark>span:nth-child(1){transform:translateY(.2em)}
+.ftr-mark:hover .mark>span:nth-child(2){transform:translateY(.135em)}
+.ftr-mark:hover .mark>span:nth-child(3){transform:translateY(.068em)}
+
+/* two crossing bands ride over the top of the footer, in opposite directions */
+.xbands{position:relative;z-index:3;height:0;overflow-x:clip;pointer-events:none}
+.xb{position:absolute;left:-5%;width:110%;top:-46px;border-block:var(--line);box-shadow:0 5px 0 var(--ink);overflow:hidden}
+.xb1{background:var(--sun);rotate:-2.6deg}
+.xb2{background:var(--lime);rotate:2.2deg;top:-30px}
+.xb-track{display:flex;width:max-content;animation:marq 30s linear infinite}
+.xb2 .xb-track{animation-direction:reverse;animation-duration:34s}
+.xb-track span{display:inline-block;font-family:var(--display);font-size:clamp(1.15rem,2.2vw,1.9rem);line-height:1;white-space:nowrap;padding:13px .3em 13px 0;transform:skewX(var(--sk,0deg))}
+.xb-track i{font-style:normal;color:var(--orange);padding:0 .2em;font-family:var(--body)}
+.xbands+.ftr{padding-top:calc(var(--s12) + 24px)}
+
+/* floating shapes in the top and bottom padding of sections, drifting as you scroll */
+.fx-host{position:relative;overflow:clip}
+.fx-host>.wrap{position:relative;z-index:1}
+.fx-sh{position:absolute;z-index:0;width:clamp(28px,3.4vw,52px);height:auto;pointer-events:none;filter:drop-shadow(0 3px 0 var(--ink));
+  animation:shbob 4.5s ease-in-out infinite alternate}
+.fx-sh.t{top:max(10px,calc(var(--sec) * .5 - 26px))}
+.fx-sh.b{bottom:max(10px,calc(var(--sec) * .5 - 26px))}
+.fx-sh.s2{animation-duration:5.2s;animation-delay:-2s}.fx-sh.s3{animation-duration:3.8s;animation-delay:-1s}
+@keyframes shbob{from{translate:0 -6px;rotate:-14deg}to{translate:0 6px;rotate:14deg}}
+@supports (animation-timeline:view()){
+  .fx-sh{animation:shpar linear both;animation-timeline:view()}
+  @keyframes shpar{from{translate:0 18px;rotate:-70deg;scale:.8}to{translate:0 -18px;rotate:70deg;scale:1.1}}
+}
+@media (max-width:899px){.fx-sh.s3{display:none}}
+.phero .fx-sh{width:clamp(24px,2.6vw,40px)}.phero .fx-sh.b{bottom:12px}
+
+/* a spinning badge beside the closing call to action (wide screens, in the section's top padding) */
+.close{position:relative}
+.cbadge{display:none}
+@media (min-width:1200px){.cbadge{display:block;position:absolute;right:5%;top:12px;width:96px;height:96px;animation:spin 14s linear infinite;pointer-events:none}}
+
+/* the cursor gets a follower that stretches as it moves and swells over anything clickable */
+.cur{position:fixed;left:0;top:0;z-index:95;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;mix-blend-mode:difference;
+  pointer-events:none;opacity:0;transition:opacity .25s;will-change:transform}
+.cur.on{opacity:1}
+@media (max-width:899px){.cur{display:none}}
+
+@media (prefers-reduced-motion:reduce){
+  html.intro body::before,html.intro body::after{display:none}
+  .cpop .c,.wlit em.w{opacity:1;translate:none;rotate:none;scale:none}
+  .js .steps>li[data-reveal]{transform:none}.js .steps .step-n{scale:1;rotate:0deg}
+  .js .split-art[data-reveal]>.art{clip-path:none}
+  .menu{clip-path:none}
+  .cur,.spark,.fx-sh,.cbadge{display:none}
+}

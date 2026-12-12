@@ -36,6 +36,18 @@ Type: client site (built by IVIA for Pipix)
   - Hero phone is a 3D object: opens on its back (Pipix logo), turns to the screen, flips again every 9 s; solid rounded body, light sweeps the glass as it turns; tilts to the cursor; tilts back as you scroll.
   - "pipix" wordmark: its four colour layers sit at real depths; tilts with the cursor (desktop) or a slow sway (touch and narrow screens); flips up and away as you scroll while the service banner below stands up in its place.
   - Section headings hop in word by word; the dark statement lights up word by word; the banner speeds up and leans with scroll speed; stickers and big buttons follow the cursor; cards deal in from a tilt; confetti on a sent enquiry; scroll progress stripe; page-to-page blob transition.
+  - Animation-heavy pass (user asked 2026-12-12 "make it animation heavy"):
+    - First page of a visit: an orange curtain with the "pipix" wordmark lifts, then a yellow one; the hero and its stickers pop in after it (`html.intro`, once per browser session).
+    - Headings spring in letter by letter and letters hop under the mouse; the statement's highlight words land with a wobble.
+    - Floating star / ring / squiggle / plus shapes in each section's top and bottom padding, drifting and turning with scroll (never over text).
+    - Service cards lean toward the mouse with a shine; their icons bob. Steps fall in like dominoes and their numbers spin in.
+    - Pictures wipe up into view; Pip squishes on a loop and its eyes follow the mouse.
+    - FAQ answers slide open; buttons wobble like jelly on hover and throw sparks on a tap; footer and menu links roll their text.
+    - The menu opens as a growing circle; the logo's letters hop on hover; the footer wordmark hops once when it comes into view and its colour layers fan out on hover.
+    - Two crossing service bands ride over the top of the footer in opposite directions and speed up with scroll; a spinning "tell us about your brand" badge sits by each closing call to action (wide screens).
+    - A cursor follower that stretches as it moves and swells over anything clickable (mouse only, 900px and wider).
+    - Phones keep the reveals, letters, shapes (2 per section), bands, sparks and menu circle; they skip the cursor, card tilt and magnetic buttons.
+    - Smoothness at 4x slower CPU is unchanged from before the pass (desktop 57 fps scrolling, phone 61).
   - All of it switches off with "reduce motion".
 
 ## Design options shown (2026-12-12, MotionSites free plan: 3 free prompts)
