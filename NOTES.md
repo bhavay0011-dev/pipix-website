@@ -30,5 +30,12 @@ Type: client site (built by IVIA for Pipix)
 
 - Brief answers 2026-12-12: Pune; services = social media + content, branding + design, video + photo shoots; main action = enquiry form; contacts = placeholders; logo = design a playful wordmark; visuals = illustrations + stand-ins, no fake work; extras = AI chat, WhatsApp button, blog (3); no admin page; hosting = Pipix's own GitHub.
 
+## Design options shown (2026-12-12, MotionSites free plan: 3 free prompts, none used)
+- Round 1: octo-studio*, sparkform, playful-idea, 3d-character-studio, trend-carousel, glitch-pulse*, nightmast-3dstudio*, pulse-3d*, skyflora*, sticker-type*, poppy-type, stridr*
+- Round 2: video-studio, curved-reel, subscription-agency, work-stack*, podcast-agency*, coastal-cards, finsmith*, go-on-white*, smarter-growth*, creator-guild*, plush-sky-den*, fruit-stickers*
+- (* = premium: can only be matched from its preview, no prompt)
+- Backgrounds (free): Cool Rabbit, Fuzzy Ball, Candy Nebula, Retro Orange Computer, Rainbow Night, Soft Rainbow Glow, Orange Desert, Summer Cloud, Fiber Creature
+- Pick: (waiting on user)
+
 ## Placeholders to fill
 (filled as the build goes)
