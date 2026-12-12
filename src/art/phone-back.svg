@@ -1,0 +1,19 @@
+<svg class="phone phone-back" viewBox="0 0 320 600" aria-hidden="true" focusable="false">
+<defs><g id="pb-p" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="10"><path d="M22 22v28"/><circle cx="33" cy="29" r="8"/></g></defs>
+<rect x="4" y="4" width="312" height="592" rx="50" fill="#1A120B"/>
+<rect x="14" y="14" width="292" height="572" rx="42" fill="#EC612C"/>
+<rect x="30" y="30" width="104" height="132" rx="30" fill="#B23F12" stroke="#1A120B" stroke-width="5"/>
+<circle cx="66" cy="68" r="22" fill="#1A120B"/><circle cx="66" cy="68" r="11" fill="#89CFF0"/><circle cx="61" cy="63" r="4" fill="#fff"/>
+<circle cx="66" cy="124" r="22" fill="#1A120B"/><circle cx="66" cy="124" r="11" fill="#89CFF0"/><circle cx="61" cy="119" r="4" fill="#fff"/>
+<circle cx="110" cy="68" r="8" fill="#FFD23F" stroke="#1A120B" stroke-width="3"/>
+<circle cx="160" cy="300" r="98" fill="#FFF4E8" stroke="#1A120B" stroke-width="6"/>
+<g transform="translate(15 134) scale(4.6)">
+ <use href="#pb-p" color="#89CFF0" transform="translate(0 4.5)"/>
+ <use href="#pb-p" color="#FFD23F" transform="translate(0 3)"/>
+ <use href="#pb-p" color="#90EE90" transform="translate(0 1.5)"/>
+ <use href="#pb-p" color="#EC612C"/>
+</g>
+<text x="160" y="478" text-anchor="middle" font-family="'Bagel Fat One',system-ui,sans-serif" font-size="56" fill="#1A120B">pipix</text>
+<text x="160" y="472" text-anchor="middle" font-family="'Bagel Fat One',system-ui,sans-serif" font-size="56" fill="#fff">pipix</text>
+<text x="160" y="530" text-anchor="middle" font-family="'Bricolage Grotesque',system-ui,sans-serif" font-weight="700" font-size="17" fill="#1A120B">Media and Marketing · Pune</text>
+</svg>

@@ -241,6 +241,7 @@
         fetch(C.form, { method: 'POST', body: fd, headers: { Accept: 'application/json' } }).then(function (r) {
           if (!r.ok) throw new Error('bad');
           track('generate_lead', { method: 'chat' }); track('chat_lead', { method: 'contact' });
+          if (W.pipConfetti) W.pipConfetti(launch);
           f.remove();
           addMsg('b', 'Thanks, ' + name.split(' ')[0] + '! The Pipix team has your details and will get back to you.');
           setChips(['How do I start a project with Pipix?', 'Can I see your work?']);
