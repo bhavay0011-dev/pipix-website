@@ -575,6 +575,8 @@
         for (i = 0; i < els.length; i++) {
           var el = els[i], key = el.getAttribute('data-tv');
           if (!TVP[key] || !el.offsetHeight) continue;
+          var pv = tvD[tvD.length - 1]; // two last spots: keep the first if it is on the last screen, else take the second
+          if (key === 'home' && pv && pv.k === 'home') { if (pv.y + pv.h / 2 - maxS >= vh * 0.15) continue; tvD.pop(); }
           var x = el.offsetLeft, y = el.offsetTop, p = el.offsetParent, st = null;
           while (p) { if (getComputedStyle(p).position === 'sticky') { st = p; break; } x += p.offsetLeft; y += p.offsetTop; p = p.offsetParent; }
           var d = { k: key, ps: TVP[key], x: x, y: y, w: el.offsetWidth, h: el.offsetHeight, sec: tvSec(el), st: !!st };
@@ -592,15 +594,15 @@
         var n = tvD.length;
         if (n < 2) { html.classList.remove('tv'); tv.remove(); tv = null; tvOn = false; return; }
         tvD[0].hA = -1e9; tvD[n - 1].hB = 1e9; tvD[n - 1].hA = Math.min(tvD[n - 1].hA, maxS - 2); // lands by the last scroll
-        for (i = 1; i < n; i++) { // every flight gets at least 30% of a screen of scrolling
-          var a = tvD[i - 1], b = tvD[i], g = vh * 0.3;
+        for (i = 1; i < n; i++) { // every flight gets at least 36% of a screen of scrolling
+          var a = tvD[i - 1], b = tvD[i], g = vh * 0.36;
           if (b.hA - a.hB < g) { b.hA = Math.min((a.hB + b.hA + g) / 2, i === n - 1 ? maxS - 2 : 1e9); a.hB = b.hA - g; }
         }
-        // a long gap: the phone stays on its spot and scrolls away with it, then drops in for the last part only, so it never
-        // drifts over a whole screen of cards
-        var F = vh * (tvLite ? 0.55 : 0.8);
-        for (i = 0; i < n; i++) tvD[i].hE = tvD[i].hB;
-        for (i = 1; i < n; i++) if (tvD[i].hA - tvD[i - 1].hB > F) tvD[i - 1].hB = tvD[i].hA - F;
+        // the side spot for long gaps (it never leaves the screen): in the right-hand margin when that is wide enough,
+        // else peeking in from the right edge
+        var wr = D.querySelector('main section .wrap'), gut = wr ? (tvVW - wr.clientWidth) / 2 + parseFloat(getComputedStyle(wr).paddingRight) : 16;
+        var kR = tvLite ? 0.27 : 0.34, wR = 320 * kR;
+        tvR = [gut >= wR + 30 ? tvVW - gut / 2 : tvVW + wR / 2 - Math.max(gut - 8, wR * (tvLite ? 0.5 : 0.62)), vh * 0.5, kR];
         tvOn = true; tvS = NaN; tvK = '';
       }
       function tvScale(i, sy, vh) { // the shrink secUpdate gives section i: [scale, its origin's y on screen]
@@ -616,7 +618,7 @@
         var k = d.ps[3] ? Math.min(w / 600, h / 320) : Math.min(w / 320, h / 600);
         return [cx, cy, d.k === 'hero' ? k : k * (d.ps[4] ? 0.8 : 0.86)]; // room for the turn (and the layers coming apart) inside the spot
       }
-      var tvVW = 0, tvLite = false, tvS = NaN, tvK = '', tvCalmed = false, tvGo = -1, tvE = -1, tvHome = false, tvOut = null, tvEx = null, tvFly = null;
+      var TVR = [-8, 180, 6], tvR = [0, 0, 0.3], tvVW = 0, tvLite = false, tvS = NaN, tvK = '', tvCalmed = false, tvGo = -1, tvE = -1, tvHome = false, tvOut = null, tvEx = null, tvFly = null, tvRest = null;
       function tvCalm(on) { // away from the hero the phone stops its own 9s flip (from wherever it is), so its screens stay readable
         if (on === tvCalmed) return;
         tvCalmed = on;
@@ -633,13 +635,25 @@
         if (Math.abs(sy - tvS) < 0.5) tvS = sy;
         var n = tvD.length, j = 0, vw = tvVW;
         while (j < n - 1 && tvS > tvD[j].hB) j++;
-        var b = tvD[j], a = b, f = 0, leg = -1;
-        if (tvS < b.hA) { a = tvD[j - 1]; leg = j - 1; f = Math.max(0, Math.min(1, (tvS - a.hB) / Math.max(1, b.hA - a.hB))); f = f < 0.5 ? 4 * f * f * f : 1 - Math.pow(2 - 2 * f, 3) / 2; }
-        var A = tvPlace(a, sy, vh, vw), B = leg < 0 ? A : tvPlace(b, sy, vh, vw), pa = a.ps, pb = b.ps, sn = Math.sin(Math.PI * f);
-        if (leg >= 0) { A[1] = Math.max(A[1], -330 * A[2]); B[1] = Math.min(B[1], vh + 330 * B[2]); } // fly from just off screen, not from far away
-        var sp = leg < 0 ? [0, 0] : TVSPIN[leg % TVSPIN.length], dir = B[0] < A[0] ? -1 : 1; // bulge towards the side it is heading for
-        var cx = A[0] + (B[0] - A[0]) * f + sn * vw * 0.06 * dir, cy = A[1] + (B[1] - A[1]) * f, kk = (A[2] + (B[2] - A[2]) * f) * (1 + 0.18 * sn);
-        var rz = pa[0] + (pb[0] - pa[0]) * f + sn * 14 * dir, ry = pa[1] + (pb[1] - pa[1]) * f + sp[0] * f, rx = pa[2] + (pb[2] - pa[2]) * f + sp[1] * f;
+        var b = tvD[j], a = b, f = 0, u = 0, G = 0, leg = -1;
+        if (tvS < b.hA) { a = tvD[j - 1]; leg = j - 1; G = Math.max(1, b.hA - a.hB); u = Math.max(0, Math.min(1, (tvS - a.hB) / G)); }
+        var A = tvPlace(a, sy, vh, vw), B = leg < 0 ? A : tvPlace(b, sy, vh, vw);
+        if (leg >= 0) { A[1] = Math.max(A[1], 0); B[1] = Math.min(B[1], vh); } // the ends of a flight stay on screen, so the phone never leaves it
+        // every bit of scroll moves the phone: a flight is scrubbed along the whole gap; a long gap goes out to the side spot,
+        // turns to its logo side and rocks there as you scroll (never edge-on, so it never thins to a sliver), then comes in
+        // again; a landed phone rocks as its section scrolls past
+        var P0 = A, P1 = B, r0 = a.ps, r1 = b.ps, q = 0, sp = [0, 0], wob = 0, bob = 0, rest = false;
+        if (leg >= 0 && G > vh) {
+          var L = Math.min(0.45, vh * 0.42 / G), m = Math.max(1, Math.round(G / (0.7 * vh)));
+          if (u < L) { q = tvSm(u / L); P1 = tvR; r1 = TVR; }
+          else if (u > 1 - L) { q = tvSm((u - 1 + L) / L); P0 = tvR; r0 = TVR; }
+          else { P0 = P1 = tvR; r0 = r1 = TVR; rest = true; }
+          f = u; wob = Math.sin(2 * Math.PI * m * u); sp = [wob * (tvLite ? 12 : 32), 0]; bob = wob * vh * 0.02; wob *= 6; // its screen changes at the middle, back to you
+        } else if (leg >= 0) { f = q = tvSm(u); sp = TVSPIN[leg % TVSPIN.length]; sp = [sp[0] * q, sp[1] * q]; }
+        else if (b.k !== 'hero' && b.k !== 'home') { var sw = Math.sin(2 * Math.PI * Math.max(0, Math.min(1, (tvS - b.hA) / Math.max(1, b.hB - b.hA)))); sp = [sw * (b.ps[4] ? 8 : 12), 0]; wob = sw * 3; }
+        var sn = Math.sin(Math.PI * q), dir = P1[0] < P0[0] ? -1 : 1; // bulge towards the side it is heading for
+        var cx = P0[0] + (P1[0] - P0[0]) * q + sn * vw * 0.06 * dir, cy = P0[1] + (P1[1] - P0[1]) * q + bob, kk = (P0[2] + (P1[2] - P0[2]) * q) * (1 + 0.18 * sn);
+        var rz = r0[0] + (r1[0] - r0[0]) * q + sn * 14 * dir + wob, ry = r0[1] + (r1[1] - r0[1]) * q + sp[0], rx = r0[2] + (r1[2] - r0[2]) * q + sp[1];
         var key = cx.toFixed(1) + ',' + cy.toFixed(1) + ',' + kk.toFixed(4) + ',' + rz.toFixed(1) + ',' + ry.toFixed(1) + ',' + rx.toFixed(1);
         if (key !== tvK) {
           tvK = key;
@@ -649,7 +663,7 @@
         // on the steps spot: the layers come apart, and the screen shows the step that is dealing in
         var E = 0, ni = 0;
         if (leg < 0 && b.ps[4]) {
-          var hp = Math.max(0, Math.min(1, (tvS - b.hA) / Math.max(1, b.hE - b.hA)));
+          var hp = Math.max(0, Math.min(1, (tvS - b.hA) / Math.max(1, b.hB - b.hA)));
           E = tvSm(hp / 0.16) * (1 - tvSm((hp - 0.84) / 0.16));
           if (how && how.classList.contains('pin')) ni = Math.floor((Math.max(0, Math.min(1, (sy - howTop) / Math.max(1, howH - vh))) - 0.13) / 0.2);
           else ni = Math.floor(hp * 4);
@@ -664,6 +678,7 @@
         var out = !(leg < 0 && b.k === 'hero');
         if (out !== tvOut) { tvOut = out; tv.classList.toggle('out', out); }
         if ((leg >= 0) !== tvFly) { tvFly = leg >= 0; tv.classList.toggle('fly', tvFly); }
+        if (rest !== tvRest) { tvRest = rest; tv.classList.toggle('rest', rest); }
         tvCalm(out);
         var go = leg === 0 ? Math.round(f * 100) / 100 : (out ? 1 : 0);
         if (go !== tvGo) { tvGo = go; tvHero.style.setProperty('--go', go); }

@@ -73,11 +73,23 @@ Type: client site (built by IVIA for Pipix)
       in: form, calendar, REC camera with a mini Pip, "Posted" with hearts), a three-part story video (feed, shelf,
       screen), "Case studies" loading, a chat with Pip using two real FAQ answers. A colour blob morphs behind it from
       the first flight on. It ends on its back beside the footer wordmark with a hop and sparks.
-    - Long gaps (phones especially): the phone scrolls away with its spot and drops in for the last half screen, so it
-      never sits over a screen of cards. Measured with layout positions plus each section's shrink, so it lines up.
-    - Checked: at 9 sizes from 360 to 1920 wide, the landed phone never covers text (fixed header and buttons sit above
-      it). Idle 60 fps and blocking time 258 ms at 4x slower CPU (before: 254 ms). Its loops animate transform and
-      opacity only, and hidden screens pause.
+    - The phone never leaves the screen (user rule 2026-12-13, "it should continuously be there"):
+      - Long gaps (a gap taller than the screen): it flies out to a side spot, in the right margin when that is wide
+        enough, else peeking in from the right edge (about 43px on phones). It shows its logo side there, never edge-on.
+        The blob hides while it waits so nothing sits over the cards. Then it flies in to the next spot.
+      - The last spot is on the last screen: a second footer spot (`.tv-end`) when the footer is taller than the screen.
+      - Flight ends are clamped so the phone stays on screen.
+    - Every scroll moves it, visibly and both ways (same rule): flights are scrubbed by scroll, not played once. Docked,
+      it rocks with the scroll. Waiting at the side, it rocks, bobs and sways (±12px on phones, ±32px on desktop).
+    - Screen swaps happen while it shows its back, so screens switch with `display` (no fade). Only the current screen
+      is rendered, and the hero reel underneath is hidden and paused once a section screen is up.
+    - Speed lesson (v11): nonstop scrolling at 4x slower CPU made frames from the video section down cost 300–900 ms.
+      The cause was the story screen's three stacked full-screen opacity fades inside the travelling 3D phone, even
+      while hidden. It now cuts like stories (a `visibility` step), and the progress bars grow by width. After the fix
+      it matches the old build: median 27–29 ms a frame at 1440 and 17 ms at 390, idle 60 fps.
+    - Checked (v11): the phone is on screen at every step at 8 sizes from 360 to 1920 wide and moves on every step. The
+      thin moments flagged are mid-flip, when it passes edge-on. Gate groups a and b are clean; reload intro and reduce
+      motion are OK.
     - Without motion (reduce motion, or no JS) the hero phone stays where it was and the spots take no space.
   - Refresh replays the intro (user asked 2026-12-13): a reload adds the intro again and starts at the top of the page.
   - All of it switches off with "reduce motion".

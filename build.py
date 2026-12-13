@@ -140,7 +140,7 @@ def footer(home=False):
     <div class="ftr-cols">
       <div><p class="ftr-h">Services</p><ul>{svc}<li><a href="/services">All services</a></li></ul></div>
       <div><p class="ftr-h">Pipix</p><ul><li><a href="/about">About</a></li><li><a href="/work">Work</a></li><li><a href="/blog/">Blog</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy">Privacy</a></li></ul></div>
-      <div><p class="ftr-h">Say hello</p><ul><li>{email_link()}</li><li>{wa_link(text='WhatsApp')}</li>{social_links()}</ul></div>
+      <div><p class="ftr-h">Say hello</p><ul><li>{email_link()}</li><li>{wa_link(text='WhatsApp')}</li>{social_links()}</ul>{('<div class="tv-dock tv-end" data-tv="home" aria-hidden="true"></div>' if home else '')}</div>
       <div><p class="ftr-h">Find us</p><ul><li>Pune, Maharashtra, India</li></ul></div>
     </div>
     <p class="ftr-legal">© <span data-year>2026</span> Pipix Media and Marketing. All rights reserved.</p>

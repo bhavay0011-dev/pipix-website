@@ -831,6 +831,11 @@ html.tv .tv-dock[data-tv="hi"]{position:absolute;left:-3%;bottom:0;width:40%;hei
 html.tv .faq-wrap .sec-head{position:static}
 html.tv .tv-dock[data-tv="chat"]{height:clamp(240px,40vh,360px);margin-top:var(--s5)}
 html.tv .ftr-top .tv-dock{width:clamp(110px,12vw,170px);height:clamp(150px,17vw,240px);align-self:center}
+/* a second last spot, beside the "Say hello" links, for footers taller than the screen (phones): the script lands the
+   phone on whichever spot is on the last screen */
+html.tv .ftr-cols>div:has(>.tv-end){position:relative}
+html.tv .tv-end{position:absolute;top:0;bottom:0;right:var(--s5);width:min(40%,150px)}
+@media (min-width:900px){html.tv .tv-end{display:none}}
 @media (min-width:900px){
   html.tv #services .sec-head,html.tv #how .sec-head{max-width:none;position:relative;padding-right:calc(min(32%,360px) + 32px)}
   html.tv #services .sec-head{min-height:clamp(240px,36vh,330px)}
@@ -869,6 +874,7 @@ html.tv .ftr-top .tv-dock{width:clamp(110px,12vw,170px);height:clamp(150px,17vw,
 .tv-blob::before{content:"";position:absolute;inset:0;background:var(--orange);border-radius:48% 52% 61% 39%/42% 47% 53% 58%;
   animation:tvblob 9s ease-in-out infinite alternate;transition:background-color .6s}
 .tva.out .tv-blob{opacity:.9;scale:1}
+.tva.rest .tv-blob{opacity:0;scale:.6} /* waiting at the edge: no blob over the cards */
 .tva[data-s="feed"] .tv-blob::before{background:var(--lime)}.tva[data-s="steps"] .tv-blob::before{background:var(--sky)}
 .tva[data-s="video"] .tv-blob::before{background:var(--sun)}.tva[data-s="hi"] .tv-blob::before{background:var(--sky)}.tva[data-s="chat"] .tv-blob::before{background:var(--sun)}
 @keyframes tvblob{0%{rotate:0deg;scale:1 1}33%{rotate:50deg;scale:1.07 .92}66%{rotate:115deg;scale:.94 1.06}100%{rotate:170deg;scale:1.05 .95}}
@@ -877,10 +883,16 @@ html.tv .ftr-top .tv-dock{width:clamp(110px,12vw,170px);height:clamp(150px,17vw,
 
 /* screens: drawn on the 284x564 screen of the 320x600 phone */
 .tv-scr{position:absolute;left:5.625%;top:3%;width:88.75%;height:94%;border-radius:36px;overflow:hidden;font-family:var(--body,inherit);color:var(--ink)}
-.tv-s{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s;background:var(--cream)}
-.tva[data-s="feed"] .tv-feed,.tva[data-s="steps"] .tv-steps,.tva[data-s="video"] .tv-vid,.tva[data-s="hi"] .tv-hi,.tva[data-s="chat"] .tv-chat{opacity:1;visibility:visible;transition-delay:0s}
-/* screens nobody sees, and the blob while the phone is in the hero, do not animate */
-.tv-s:not(:is(.tva[data-s="feed"] .tv-feed,.tva[data-s="steps"] .tv-steps,.tva[data-s="video"] .tv-vid,.tva[data-s="hi"] .tv-hi,.tva[data-s="chat"] .tv-chat)) *,.tva:not(.out) .tv-blob::before{animation-play-state:paused}
+/* only the current screen is rendered: a hidden one, even faded out, still cost a full redraw of the phone on every frame.
+   No fade is needed, the script swaps screens while the phone shows its back */
+.tv-s{position:absolute;inset:0;display:none;background:var(--cream)}
+.tva[data-s="feed"] .tv-feed,.tva[data-s="steps"] .tv-steps,.tva[data-s="video"] .tv-vid,.tva[data-s="hi"] .tv-hi,.tva[data-s="chat"] .tv-chat{display:block}
+/* the blob does not animate while the phone is in the hero */
+.tva:not(.out) .tv-blob::before{animation-play-state:paused}
+/* the hero reel under a section screen: hidden once that screen has faded in, and still, so nothing repaints the phone
+   while it travels (it is on screen the whole way down) */
+.tva:is([data-s="feed"],[data-s="steps"],[data-s="video"],[data-s="hi"],[data-s="chat"]) .phone>g[clip-path]{visibility:hidden;transition:visibility 0s .35s}
+.tva:is([data-s="feed"],[data-s="steps"],[data-s="video"],[data-s="hi"],[data-s="chat"]) .phone>g[clip-path] *{animation-play-state:paused}
 .tv-s b,.tv-s strong{font-family:var(--display);font-weight:400;letter-spacing:0}
 
 .tv-feed{background:var(--white)}
@@ -942,9 +954,11 @@ html.tv .ftr-top .tv-dock{width:clamp(110px,12vw,170px);height:clamp(150px,17vw,
 @keyframes tvup{0%{translate:0 0;opacity:0}15%{opacity:1}100%{translate:0 -150px;opacity:0}}
 
 .tv-vid{background:var(--ink)}
-.tvv{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:26px;background:var(--c);opacity:0;animation:tvscene 7.5s infinite}
+.tvv{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:26px;background:var(--c);visibility:hidden;animation:tvscene 7.5s infinite}
 .tvv:nth-child(3){animation-delay:2.5s}.tvv:nth-child(4){animation-delay:5s}
-@keyframes tvscene{0%{opacity:0;scale:1.08}5%,33%{opacity:1;scale:1}38%,100%{opacity:0}}
+/* the scenes cut like stories instead of fading: three stacked full-screen fades inside the travelling 3D phone made every
+   frame up to ten times slower in the throttled scroll test */
+@keyframes tvscene{0%,33.3%{visibility:visible}33.4%,100%{visibility:hidden}}
 .tvv b{font-size:46px;line-height:1}
 .tvv-ic{position:relative;width:132px;height:132px}
 .ic-feed{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
@@ -955,9 +969,9 @@ html.tv .ftr-top .tv-dock{width:clamp(110px,12vw,170px);height:clamp(150px,17vw,
 .ic-screen::after{content:"";position:absolute;left:46px;right:46px;top:104px;height:16px;border:4px solid var(--ink);border-radius:4px;background:var(--orange)}
 .tvv-bars{position:absolute;left:18px;right:18px;top:26px;z-index:2;display:flex;gap:6px}
 .tvv-bars i{flex:1;height:6px;border-radius:3px;background:rgba(26,18,11,.25);overflow:hidden;position:relative}
-.tvv-bars i::after{content:"";position:absolute;inset:0;background:var(--ink);transform-origin:0 50%;scale:0 1;animation:tvbar 7.5s linear infinite}
+.tvv-bars i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink);animation:tvbar 7.5s linear infinite}
 .tvv-bars i:nth-child(2)::after{animation-delay:2.5s}.tvv-bars i:nth-child(3)::after{animation-delay:5s}
-@keyframes tvbar{0%{scale:0 1}33.3%,100%{scale:1 1}}
+@keyframes tvbar{0%{width:0}33.3%,100%{width:100%}}
 
 .tv-hi{background:var(--white);padding:70px 18px 0}
 .tv-hi>b{display:block;font-size:30px;line-height:1.05}
