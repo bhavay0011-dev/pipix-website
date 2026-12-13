@@ -33,4 +33,5 @@ class H(http.server.SimpleHTTPRequestHandler):
 if __name__ == '__main__':
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8830
     print(f'Pipix preview: http://localhost:{port}')
+    http.server.ThreadingHTTPServer.request_queue_size = 64  # the default 5 resets connections when several test browsers load at once
     http.server.ThreadingHTTPServer(('127.0.0.1', port), H).serve_forever()

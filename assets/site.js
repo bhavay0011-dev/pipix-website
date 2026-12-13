@@ -10,6 +10,15 @@
   D.addEventListener('DOMContentLoaded', function () {
     var body = D.body;
 
+    /* ---------- pause button: stops every looping animation (WCAG 2.2.2), remembered on this device */
+    var still = D.querySelector('.still-btn');
+    function setStill(on) {
+      html.classList.toggle('still', on);
+      if (still) { still.setAttribute('aria-pressed', on ? 'true' : 'false'); still.setAttribute('aria-label', on ? 'Play animations' : 'Pause animations'); }
+      try { if (on) localStorage.pxStill = '1'; else localStorage.removeItem('pxStill'); } catch (e) {}
+    }
+    if (still) { setStill(html.classList.contains('still')); still.addEventListener('click', function () { setStill(!html.classList.contains('still')); }); }
+
     /* ---------- menu */
     var btn = D.querySelector('.menu-btn'), menu = D.getElementById('menu'), txt = btn && btn.querySelector('.menu-txt'), closeT;
     function setMenu(open) {

@@ -1,0 +1,8 @@
+Fonts in this folder are served with the site.
+
+Bagel Fat One — Copyright The Bagel Fat One Project Authors
+Bricolage Grotesque — Copyright The Bricolage Grotesque Project Authors
+
+Both are licensed under the SIL Open Font License, Version 1.1:
+https://openfontlicense.org/open-font-license-official-text/
+Source: Google Fonts (latin and latin-ext subsets).

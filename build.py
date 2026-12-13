@@ -107,6 +107,7 @@ def header():
   <a class="logo" href="/" aria-label="Pipix Media and Marketing, home">{WORDMARK}</a>
   <nav class="hdr-r" aria-label="Main">
     <a class="btn btn-ink btn-sm hdr-cta" href="/contact#enquiry">Start a project</a>
+    <button class="still-btn" type="button" aria-pressed="false" aria-label="Pause animations"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5A1 1 0 0 0 8 5.5z"/></svg></button>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span class="menu-lines" aria-hidden="true"><i></i><i></i></span><span class="menu-txt">Menu</span></button>
   </nav>
 </header>
@@ -279,11 +280,10 @@ def render(p):
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
+<link rel="preload" href="/assets/fonts/bagel-fat-one-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={V}">
-<script>document.documentElement.classList.add('js');{TV}try{{var nv=performance.getEntriesByType('navigation')[0],rl=nv&&nv.type==='reload';if(rl){{history.scrollRestoration='manual';scrollTo(0,0);addEventListener('load',function(){{scrollTo(0,0)}})}}if((rl||!sessionStorage.pxi)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro');sessionStorage.pxi=1}}catch(e){{}}setTimeout(function(){{if(!window.__pipix)document.documentElement.classList.remove('js','tv')}},3000)</script>
+<script>document.documentElement.classList.add('js');{TV}try{{if(localStorage.pxStill)document.documentElement.classList.add('still')}}catch(e){{}}try{{var nv=performance.getEntriesByType('navigation')[0],rl=nv&&nv.type==='reload';if(rl){{history.scrollRestoration='manual';scrollTo(0,0);addEventListener('load',function(){{scrollTo(0,0)}})}}if((rl||!sessionStorage.pxi)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro');sessionStorage.pxi=1}}catch(e){{}}setTimeout(function(){{if(!window.__pipix)document.documentElement.classList.remove('js','tv')}},3000)</script>
 <script type="application/ld+json">{schema(p, body)}</script>
 <script src="/assets/tracking.js?v={V}" defer></script>
 <script src="/assets/site.js?v={V}" defer></script>
@@ -342,7 +342,7 @@ def chat_kb():
         {'id': 'blog', 'k': 'blog guides tips articles read learn', 'q': ['do you have a blog', 'any guides'], 'title': 'Pipix guides',
          'a': 'Pipix has three guides so far:\n' + '\n'.join(f'- [{p["llms"]}]({p["url"]})' for p in posts), 'link': '/blog/', 'lt': 'Open the blog'},
         {'id': 'hello', 'k': 'hi hello hey namaste good morning evening', 'q': ['hi', 'hello', 'hey'], 'title': '',
-         'a': 'Hi! Ask me about social media, branding, shoots or how a project with Pipix works.', 'chips': start.get('index', [])[:3]},
+         'a': 'Hi, ask me about social media, branding, shoots or how a project with Pipix works.', 'chips': start.get('index', [])[:3]},
         {'id': 'human', 'k': 'human person real someone speak agent team member', 'q': ['talk to a human', 'can i speak to someone'], 'title': 'Talk to the team',
          'a': 'Of course. ' + reach_t, 'act': 'lead', 'chips': [lead]},
     ]

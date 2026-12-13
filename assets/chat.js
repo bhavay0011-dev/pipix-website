@@ -22,7 +22,7 @@
     var sget = function (k) { try { return SS ? SS.getItem(k) : null; } catch (e) { return null; } };
     var sset = function (k, v) { try { SS && SS.setItem(k, v); } catch (e) {} };
     var HK = 'pip_hist';
-    var HELLO = "Hi! I'm **Pip**, Pipix's assistant. Ask me about social media, branding, shoots, or how a project with Pipix works.";
+    var HELLO = "Hi, I'm **Pip**, Pipix's assistant. Ask me about social media, branding, shoots, or how a project with Pipix works.";
     function human() { return C.wa ? 'https://wa.me/' + C.wa + '?text=' + encodeURIComponent('Hi Pipix, I have a question.') : C.email ? 'mailto:' + C.email : '/contact#enquiry'; }
 
     /* ---------------------------------------------- DOM */
@@ -38,7 +38,7 @@
       '<button class="pc-hb" type="button" data-a="reset" aria-label="Start a new chat" title="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></button>' +
       '<button class="pc-hb" type="button" data-a="close" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       '<div class="pc-m" aria-live="polite"></div><div class="pc-chips"></div>' +
-      '<form class="pc-f" autocomplete="off"><textarea rows="1" maxlength="800" aria-label="Your message" placeholder="Ask Pip a question"></textarea>' +
+      '<form class="pc-f" autocomplete="off"><textarea rows="1" maxlength="800" aria-label="Your message" placeholder="Ask Pip a question…"></textarea>' +
       '<button class="pc-send" type="submit" aria-label="Send" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>' +
       '<div class="pc-ft"><span>' + (C.ai ? 'AI can make mistakes. For quotes, ask the team.' : 'Answers from the Pipix website.') + '</span><a href="' + human() + '" data-a="human"' + (/^https/.test(human()) ? ' target="_blank" rel="noopener"' : '') + '>Talk to the team</a></div>';
     body.appendChild(box); body.appendChild(launch); body.classList.add('has-chat');
@@ -216,10 +216,10 @@
       if (M.querySelector('.pc-lead')) { M.querySelector('.pc-lead input').focus(); return; }
       var f = D.createElement('form'); f.className = 'pc-lead'; f.noValidate = true;
       f.innerHTML = '<b>Tell the Pipix team about your brand</b>' +
-        '<label><span class="sr">Your name</span><input name="name" placeholder="Your name" autocomplete="name" required></label>' +
-        '<label><span class="sr">Email or WhatsApp number</span><input name="contact" placeholder="Email or WhatsApp number" autocomplete="email" required></label>' +
-        '<label><span class="sr">Brand (optional)</span><input name="brand" placeholder="Brand or business (optional)" autocomplete="organization"></label>' +
-        '<div class="row"><button type="submit">Send</button><button type="button" class="x">Not now</button></div><p class="err" role="status"></p>';
+        '<label><span class="sr">Your name</span><input name="name" placeholder="Your name…" autocomplete="name" required></label>' +
+        '<label><span class="sr">Email or WhatsApp number</span><input name="contact" placeholder="Email or WhatsApp number…" autocomplete="email" required></label>' +
+        '<label><span class="sr">Brand (optional)</span><input name="brand" placeholder="Brand or business (optional)…" autocomplete="organization"></label>' +
+        '<div class="row"><button type="submit">Send details</button><button type="button" class="x">Not now</button></div><p class="err" role="status"></p>';
       M.appendChild(f); scrollEnd();
       var E = f.elements;
       setTimeout(function () { E.name.focus({ preventScroll: true }); }, 200);
@@ -243,7 +243,7 @@
           track('generate_lead', { method: 'chat' }); track('chat_lead', { method: 'contact' });
           if (W.pipConfetti) W.pipConfetti(launch);
           f.remove();
-          addMsg('b', 'Thanks, ' + name.split(' ')[0] + '! The Pipix team has your details and will get back to you.');
+          addMsg('b', 'Thanks, ' + name.split(' ')[0] + '. The Pipix team has your details and will get back to you.');
           setChips(['How do I start a project with Pipix?', 'Can I see your work?']);
         }).catch(function () {
           btn.disabled = false; btn.textContent = 'Try again';
@@ -262,7 +262,7 @@
       track('chat_open', { via: how || 'launcher' }); sset('pc_opened', '1');
       loadKB().then(function () {
         if (!M.children.length) { if (hist.length) { hist.forEach(function (m) { addMsg(m.r, m.t, { nosave: true, go: m.go }); }); setChips(startChips()); } else greet(); }
-      }).catch(function () { if (!M.children.length) addMsg('b', 'Hi! Please use the [enquiry form](/contact#enquiry) and the Pipix team will reply.', { nosave: true }); });
+      }).catch(function () { if (!M.children.length) addMsg('b', 'Please use the [enquiry form](/contact#enquiry) and the Pipix team will reply.', { nosave: true }); });
       if (innerWidth > 600) setTimeout(function () { TA.focus({ preventScroll: true }); }, 250);
     }
     function close() {
