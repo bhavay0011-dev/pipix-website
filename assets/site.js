@@ -166,6 +166,7 @@
           for (var q = 0; q < pips.length; q++) { pips[q].style.setProperty('--mx', mx.toFixed(2)); pips[q].style.setProperty('--my', my.toFixed(2)); }
           if (lite() || !hero || W.scrollY > hero.offsetHeight) return;
           hero.style.setProperty('--mx', mx.toFixed(3)); hero.style.setProperty('--my', my.toFixed(3));
+          var ta = D.querySelector('.tva'); if (ta) { ta.style.setProperty('--mx', mx.toFixed(3)); ta.style.setProperty('--my', my.toFixed(3)); }
         }
         [].forEach.call(D.querySelectorAll('.btn-lg,.close .btn,.hdr-cta'), function (b) {
           b.classList.add('mag');
@@ -530,11 +531,153 @@
         return rc !== xt;
       }
 
+      // the travelling phone (2026-12-13): the hero phone leaves the hero and lands beside each section in turn (the empty
+      // .tv-dock boxes), flipping and rolling between them, changing its screen to match the section and coming apart layer by
+      // layer while the steps deal in; it ends on its back beside the footer wordmark. Spots are measured from layout
+      // (offsetTop) and then put through the same shrink secUpdate gives their section, so the phone lines up with the page.
+      var tvHero = html.classList.contains('tv') ? D.querySelector('.hero-obj[data-tv]') : null, tv = null, tvP, tvFl, tvFi, tvD = [], tvOn = false;
+      var TVP = { hero: [0, 0, 0], feed: [7, -18, 4], steps: [-90, -26, 14, 1, 1], video: [-5, 16, 0], hi: [-13, 12, 0], chat: [5, -14, 4], home: [9, 180, 8] }; // turn z, y, x; landscape; comes apart
+      var TVSPIN = [[360, 0], [0, -360], [-360, 0], [0, 360], [360, 0], [360, 0]]; // the extra turn on each flight (y, x)
+      if (tvHero) {
+        var tvPost = function (c) { return '<div class="tvp" style="--c:var(--' + c + ')"><span></span><i></i><em></em></div>'; };
+        var tvPosts = ['lime', 'sky', 'sun', 'orange', 'sky', 'lime'].map(tvPost).join('');
+        var tvCells = function (k) { return new Array(k + 1).join('<i></i>'); };
+        tv = D.createElement('div'); tv.className = 'tva'; tv.setAttribute('aria-hidden', 'true');
+        tv.innerHTML = '<i class="tv-blob"></i><div class="tv-pose"></div>';
+        tvP = tv.lastChild;
+        tvFl = tvHero.querySelector('.flip').cloneNode(true);
+        tvFl.innerHTML = tvFl.innerHTML.replace(/id="(scr|pb-p)"/g, 'id="tv-$1"').replace(/#(scr|pb-p)\b/g, '#tv-$1').replace(/ role="img" aria-label="[^"]*"/, '');
+        tvFi = tvFl.querySelector('.flip-in');
+        tvFl.querySelector('.face.front').insertAdjacentHTML('beforeend', '<div class="tv-scr">' +
+          '<div class="tv-s tv-feed"><div class="tvf-bar"><b></b><span>pipix</span></div><div class="tvf-col"><div class="tvf-run">' + tvPosts + tvPosts + '</div></div></div>' +
+          '<div class="tv-s tv-steps"><div class="tv-l">' +
+            '<div class="tvs tvs1"><p class="tvs-h"><b>1</b>Tell us about your brand</p><div class="tvs-f">' + tvCells(3) + '</div><span class="tvs-go">Send</span></div>' +
+            '<div class="tvs tvs2" style="--c:var(--sky);--n:var(--white)"><p class="tvs-h"><b>2</b>We talk and plan</p><div class="tvs-cal">' + tvCells(21) + '</div></div>' +
+            '<div class="tvs tvs3" style="--c:var(--ink);--n:var(--lime)"><p class="tvs-h"><b>3</b>We make it</p><span class="tvs-vf"></span><span class="tvs-rec">REC</span><span class="tvs-pip"></span></div>' +
+            '<div class="tvs tvs4" style="--c:var(--lime);--n:var(--sun)"><p class="tvs-h"><b>4</b>It goes live</p><span class="tvs-ok">Posted</span><span class="tvs-post"></span>' + '<i class="tvs-hz"></i><i class="tvs-hz"></i><i class="tvs-hz"></i></div>' +
+          '</div></div>' +
+          '<div class="tv-s tv-vid"><div class="tvv-bars">' + tvCells(3) + '</div>' +
+            '<div class="tvv" style="--c:var(--lime)"><span class="tvv-ic ic-feed">' + tvCells(9) + '</span><b>feed</b></div>' +
+            '<div class="tvv" style="--c:var(--sky)"><span class="tvv-ic ic-shelf"></span><b>shelf</b></div>' +
+            '<div class="tvv" style="--c:var(--sun)"><span class="tvv-ic ic-screen"></span><b>screen</b></div></div>' +
+          '<div class="tv-s tv-hi"><b>Case studies</b><div class="tvh-g">' + tvCells(6) + '</div><span class="tvh-p">On their way</span></div>' +
+          '<div class="tv-s tv-chat"><div class="tvc-top"><i></i>Pipix</div><div class="tvc-list"><p class="me">What does Pipix do?</p><p class="us">Social media, branding and shoots.</p>' +
+            '<p class="me">Can I hire you for just one?</p><p class="us">Yes. Plenty of brands start with one.</p><span class="tvc-dots">' + tvCells(3) + '</span></div></div>' +
+          '</div>');
+        tvP.appendChild(tvFl); body.appendChild(tv);
+      }
+      function tvSec(el) { for (var i = 0; i < stage.length; i++) if (stage[i].el.contains(el)) return i; return -1; }
+      function tvMeasure() {
+        if (!tv) return;
+        var vh = W.innerHeight, maxS = Math.max(1, body.offsetHeight - vh), els = D.querySelectorAll('[data-tv]'), i;
+        tvVW = html.clientWidth; tvLite = lite(); // read here, not per frame: after the section transforms are written they would force a layout
+        tvD = [];
+        for (i = 0; i < els.length; i++) {
+          var el = els[i], key = el.getAttribute('data-tv');
+          if (!TVP[key] || !el.offsetHeight) continue;
+          var x = el.offsetLeft, y = el.offsetTop, p = el.offsetParent, st = null;
+          while (p) { if (getComputedStyle(p).position === 'sticky') { st = p; break; } x += p.offsetLeft; y += p.offsetTop; p = p.offsetParent; }
+          var d = { k: key, ps: TVP[key], x: x, y: y, w: el.offsetWidth, h: el.offsetHeight, sec: tvSec(el), st: !!st };
+          if (st) { // inside a pinned (sticky) box: y is measured from that box, which holds still while its parent scrolls past
+            var par = st.parentElement, pcs = getComputedStyle(par), pt = absPos(par)[1];
+            d.x += absPos(st)[0]; d.n0 = pt + parseFloat(pcs.paddingTop); d.sT = parseFloat(getComputedStyle(st).top) || 0;
+            d.lim = pt + par.offsetHeight - parseFloat(pcs.paddingBottom) - st.offsetHeight;
+          }
+          // the phone sits on a spot while the spot's middle is in the middle 44% of the screen (or the spot is pinned)
+          var c = d.y + d.h / 2, lo = vh * 0.72, hi = vh * 0.28;
+          if (!d.st) { d.hA = c - lo; d.hB = c - hi; }
+          else { var P = d.sT + c, nC = d.n0 + c, s2 = d.lim - d.sT; d.hA = P <= lo ? nC - lo : s2 + P - lo; d.hB = P >= hi ? s2 + P - hi : nC - hi; }
+          tvD.push(d);
+        }
+        var n = tvD.length;
+        if (n < 2) { html.classList.remove('tv'); tv.remove(); tv = null; tvOn = false; return; }
+        tvD[0].hA = -1e9; tvD[n - 1].hB = 1e9; tvD[n - 1].hA = Math.min(tvD[n - 1].hA, maxS - 2); // lands by the last scroll
+        for (i = 1; i < n; i++) { // every flight gets at least 30% of a screen of scrolling
+          var a = tvD[i - 1], b = tvD[i], g = vh * 0.3;
+          if (b.hA - a.hB < g) { b.hA = Math.min((a.hB + b.hA + g) / 2, i === n - 1 ? maxS - 2 : 1e9); a.hB = b.hA - g; }
+        }
+        // a long gap: the phone stays on its spot and scrolls away with it, then drops in for the last part only, so it never
+        // drifts over a whole screen of cards
+        var F = vh * (tvLite ? 0.55 : 0.8);
+        for (i = 0; i < n; i++) tvD[i].hE = tvD[i].hB;
+        for (i = 1; i < n; i++) if (tvD[i].hA - tvD[i - 1].hB > F) tvD[i - 1].hB = tvD[i].hA - F;
+        tvOn = true; tvS = NaN; tvK = '';
+      }
+      function tvScale(i, sy, vh) { // the shrink secUpdate gives section i: [scale, its origin's y on screen]
+        var s = stage[i], top = s.t - sy, bot = top + s.h, band = vh * 0.5;
+        var a = i ? Math.max(0, Math.min(1, (top - vh + band) / band)) : 0, b = Math.max(0, Math.min(1, (vh - bot) / band)), e = Math.max(a, b);
+        e = e * e * (3 - 2 * e);
+        return [1 - (tvLite ? 0.07 : 0.11) * e, b > a ? bot : top];
+      }
+      function tvPlace(d, sy, vh, vw) { // where a spot is on screen now: [centre x, centre y, phone scale]
+        var c = d.y + d.h / 2, cy, cx = d.x + d.w / 2, w = d.w, h = d.h;
+        if (d.st) { var v = d.n0 - sy; if (v < d.sT) v = Math.min(d.sT, d.lim - sy); cy = v + c; } else cy = c - sy;
+        if (d.sec >= 0 && stage[d.sec]) { var q = tvScale(d.sec, sy, vh); cx = vw / 2 + (cx - vw / 2) * q[0]; cy = q[1] + (cy - q[1]) * q[0]; w *= q[0]; h *= q[0]; }
+        var k = d.ps[3] ? Math.min(w / 600, h / 320) : Math.min(w / 320, h / 600);
+        return [cx, cy, d.k === 'hero' ? k : k * (d.ps[4] ? 0.8 : 0.86)]; // room for the turn (and the layers coming apart) inside the spot
+      }
+      var tvVW = 0, tvLite = false, tvS = NaN, tvK = '', tvCalmed = false, tvGo = -1, tvE = -1, tvHome = false, tvOut = null, tvEx = null, tvFly = null;
+      function tvCalm(on) { // away from the hero the phone stops its own 9s flip (from wherever it is), so its screens stay readable
+        if (on === tvCalmed) return;
+        tvCalmed = on;
+        if (!on) { tvFi.classList.remove('calm'); tvFi.classList.add('again'); return; }
+        var m = getComputedStyle(tvFi).transform, a = 0;
+        if (m && m !== 'none' && W.DOMMatrixReadOnly) { var M = new DOMMatrixReadOnly(m); a = Math.atan2(-M.m13, M.m11) * 57.2958; }
+        tvFi.classList.remove('again'); tvFi.classList.add('calm');
+        if (Math.abs(a) > 1) tvFi.animate([{ transform: 'rotateY(' + a.toFixed(1) + 'deg)' }, { transform: 'rotateY(0deg)' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      }
+      function tvSm(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
+      function tvUpdate(sy, vh) {
+        if (!tvOn || !tv) return false;
+        tvS = tvS !== tvS ? sy : tvS + (sy - tvS) * 0.16; // the flights lag the scroll a little; a landed phone sticks to its spot
+        if (Math.abs(sy - tvS) < 0.5) tvS = sy;
+        var n = tvD.length, j = 0, vw = tvVW;
+        while (j < n - 1 && tvS > tvD[j].hB) j++;
+        var b = tvD[j], a = b, f = 0, leg = -1;
+        if (tvS < b.hA) { a = tvD[j - 1]; leg = j - 1; f = Math.max(0, Math.min(1, (tvS - a.hB) / Math.max(1, b.hA - a.hB))); f = f < 0.5 ? 4 * f * f * f : 1 - Math.pow(2 - 2 * f, 3) / 2; }
+        var A = tvPlace(a, sy, vh, vw), B = leg < 0 ? A : tvPlace(b, sy, vh, vw), pa = a.ps, pb = b.ps, sn = Math.sin(Math.PI * f);
+        if (leg >= 0) { A[1] = Math.max(A[1], -330 * A[2]); B[1] = Math.min(B[1], vh + 330 * B[2]); } // fly from just off screen, not from far away
+        var sp = leg < 0 ? [0, 0] : TVSPIN[leg % TVSPIN.length], dir = B[0] < A[0] ? -1 : 1; // bulge towards the side it is heading for
+        var cx = A[0] + (B[0] - A[0]) * f + sn * vw * 0.06 * dir, cy = A[1] + (B[1] - A[1]) * f, kk = (A[2] + (B[2] - A[2]) * f) * (1 + 0.18 * sn);
+        var rz = pa[0] + (pb[0] - pa[0]) * f + sn * 14 * dir, ry = pa[1] + (pb[1] - pa[1]) * f + sp[0] * f, rx = pa[2] + (pb[2] - pa[2]) * f + sp[1] * f;
+        var key = cx.toFixed(1) + ',' + cy.toFixed(1) + ',' + kk.toFixed(4) + ',' + rz.toFixed(1) + ',' + ry.toFixed(1) + ',' + rx.toFixed(1);
+        if (key !== tvK) {
+          tvK = key;
+          tv.style.transform = 'translate3d(' + (cx - 160).toFixed(1) + 'px,' + (cy - 300).toFixed(1) + 'px,0) scale(' + kk.toFixed(4) + ')';
+          tvP.style.transform = 'rotateY(' + ry.toFixed(1) + 'deg) rotateX(' + rx.toFixed(1) + 'deg) rotateZ(' + rz.toFixed(1) + 'deg)';
+        }
+        // on the steps spot: the layers come apart, and the screen shows the step that is dealing in
+        var E = 0, ni = 0;
+        if (leg < 0 && b.ps[4]) {
+          var hp = Math.max(0, Math.min(1, (tvS - b.hA) / Math.max(1, b.hE - b.hA)));
+          E = tvSm(hp / 0.16) * (1 - tvSm((hp - 0.84) / 0.16));
+          if (how && how.classList.contains('pin')) ni = Math.floor((Math.max(0, Math.min(1, (sy - howTop) / Math.max(1, howH - vh))) - 0.13) / 0.2);
+          else ni = Math.floor(hp * 4);
+          ni = Math.max(0, Math.min(3, ni));
+        } else if (a.ps[4]) ni = 3; // leaving the steps: keep the last step on screen
+        E = Math.round(E * 100) / 100;
+        if (E !== tvE) { tvE = E; tvFl.style.setProperty('--t', (12 + E * 46).toFixed(1) + 'px'); }
+        var ex = E > 0.12; if (ex !== tvEx) { tvEx = ex; tv.classList.toggle('ex', ex); }
+        var scr = f < 0.5 ? a.k : b.k;
+        if (tv.getAttribute('data-s') !== scr) tv.setAttribute('data-s', scr);
+        if (tv.getAttribute('data-n') !== '' + ni) tv.setAttribute('data-n', '' + ni);
+        var out = !(leg < 0 && b.k === 'hero');
+        if (out !== tvOut) { tvOut = out; tv.classList.toggle('out', out); }
+        if ((leg >= 0) !== tvFly) { tvFly = leg >= 0; tv.classList.toggle('fly', tvFly); }
+        tvCalm(out);
+        var go = leg === 0 ? Math.round(f * 100) / 100 : (out ? 1 : 0);
+        if (go !== tvGo) { tvGo = go; tvHero.style.setProperty('--go', go); }
+        var home = leg < 0 && j === n - 1 && b.k === 'home';
+        if (home !== tvHome) { tvHome = home; tv.classList.toggle('home', home); if (home) jSpark(cx, cy, 14, 30, 50); }
+        return tvS !== sy;
+      }
+
       function jFrame() {
         jRaf = 0;
         var sy = W.scrollY || html.scrollTop, vh = W.innerHeight;
         pinUpdate(sy, vh); secUpdate(sy, vh);
         var more = reelUpdate(sy);
+        more = tvUpdate(sy, vh) || more;
         if ((jOn && jRide(sy, vh)) || more) jRaf = requestAnimationFrame(jFrame);
       }
       function jRide(sy, vh) {
@@ -571,14 +714,14 @@
       }
       function jKick() { if (!jRaf) jRaf = requestAnimationFrame(jFrame); }
       var jT = 0, lastBH = 0;
-      function jLater() { clearTimeout(jT); jT = setTimeout(function () { pinCheck(); secMeasure(); reelMeasure(); jBuild(); jKick(); }, 180); }
+      function jLater() { clearTimeout(jT); jT = setTimeout(function () { pinCheck(); secMeasure(); tvMeasure(); reelMeasure(); jBuild(); jKick(); }, 180); }
       W.addEventListener('scroll', jKick, { passive: true });
       W.addEventListener('resize', jLater);
       W.addEventListener('load', jLater);
       if (D.fonts && D.fonts.ready) D.fonts.ready.then(jLater);
       if ('ResizeObserver' in W) new ResizeObserver(function () { var bh = body.offsetHeight; if (Math.abs(bh - lastBH) > 2) { lastBH = bh; jLater(); } }).observe(body);
-      pinCheck(); secMeasure(); reelMeasure(); jBuild(); jKick();
-    }
+      pinCheck(); secMeasure(); tvMeasure(); reelMeasure(); jBuild(); jKick();
+    } else html.classList.remove('tv');
 
     /* ---------- confetti (a sent enquiry, a chat lead) */
     function confetti(from) {

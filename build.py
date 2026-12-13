@@ -129,12 +129,12 @@ def header():
   </div>
 </div>'''
 
-def footer():
+def footer(home=False):
     svc = ''.join(f'<li><a href="/{s}">{n}</a></li>' for s, n, *_ in SERVICES)
     return f'''<footer class="ftr">
   <div class="wrap">
     <div class="ftr-top">
-      <a class="ftr-mark" href="/" aria-label="Pipix Media and Marketing, home">{WORDMARK}</a>
+      <a class="ftr-mark" href="/" aria-label="Pipix Media and Marketing, home">{WORDMARK}</a>{('<div class="tv-dock" data-tv="home" aria-hidden="true"></div>' if home else '')}
       <p class="ftr-line">Social media, branding and shoots from a media and marketing agency in Pune.</p>
     </div>
     <div class="ftr-cols">
@@ -228,6 +228,7 @@ def breadcrumb_html(p):
     return f'<nav class="crumbs wrap" aria-label="Breadcrumb"><ol>{items}</ol></nav>'
 
 def render(p):
+    TV = ("if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('tv');" if p['src'] == 'index' else '')  # the travelling phone lives on the home page only
     body = (SRC / (p['src'] + '.html')).read_text()
     # tiny template tags used inside src bodies
     body = body.replace('{{email}}', email_link()).replace('{{whatsapp}}', wa_link()).replace('{{socials}}', social_links())
@@ -282,7 +283,7 @@ def render(p):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
 <link rel="stylesheet" href="/assets/site.css?v={V}">
-<script>document.documentElement.classList.add('js');try{{if(!sessionStorage.pxi&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro');sessionStorage.pxi=1}}catch(e){{}}setTimeout(function(){{if(!window.__pipix)document.documentElement.classList.remove('js')}},3000)</script>
+<script>document.documentElement.classList.add('js');{TV}try{{var nv=performance.getEntriesByType('navigation')[0],rl=nv&&nv.type==='reload';if(rl){{history.scrollRestoration='manual';scrollTo(0,0);addEventListener('load',function(){{scrollTo(0,0)}})}}if((rl||!sessionStorage.pxi)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro');sessionStorage.pxi=1}}catch(e){{}}setTimeout(function(){{if(!window.__pipix)document.documentElement.classList.remove('js','tv')}},3000)</script>
 <script type="application/ld+json">{schema(p, body)}</script>
 <script src="/assets/tracking.js?v={V}" defer></script>
 <script src="/assets/site.js?v={V}" defer></script>
@@ -293,7 +294,7 @@ def render(p):
 <main id="main">
 {body}
 </main>
-{footer()}
+{footer(p['src'] == 'index')}
 </body>
 </html>
 '''

@@ -5,7 +5,7 @@ Domain: pipix.in
 Method: ivia-website skill (phases 0–8)
 Type: client site (built by IVIA for Pipix)
 
-## Status (2026-12-12)
+## Status (2026-12-13)
 - [x] Phase 0: research done (see below)
 - [x] Phase 0: brief gaps asked (2 rounds) → BRIEF.md
 - [x] Phase 1: design direction → DESIGN.md (MotionSites Sparkform, chosen by us: the user said "you choose")
@@ -59,6 +59,27 @@ Type: client site (built by IVIA for Pipix)
     - Film reel: an orange film reel rolls along the bottom of the screen from the first scroll to the last, turning by the distance it travels and laying a colour film strip behind it. It starts off-screen left and stops just short of the chat button, with a little hop at the last scroll.
     - Pip's landing on phones (2026-12-13): when the footer wordmark is not on the last screen and the side gutter is narrower than Pip, the trail comes down the right gutter and hooks into the first spot where Pip and its "hi!" stay clear of every footer text line (tried at 62%, 52%, 72%, 44% and 80% of the screen height). Before this, Pip sat on the contact lines in the 16px gutter.
     - Pip, the reel and the held steps measure layout positions (offsetTop and body.offsetHeight), not screen boxes, because the sections are scaled and the scroll scenes below the screen overhang the page by about 80px until they settle.
+  - Travelling phone pass (user asked 2026-12-13 for "one big thing" that starts in the hero, changes in each next banner and
+    carries on to the end, like the Studio room, the Marketing blob and the Tech chip; new animations, not the existing ones):
+    - The name for it: scrollytelling with a persistent, scroll-driven hero object (a "travelling" or shared-element scroll
+      journey). Studio does it as a pinned 3D fly-through, Marketing as a fixed morphing background blob, Tech as a pinned
+      object with an exploded layer-by-layer view.
+    - Home page only. site.js clones the hero phone into one fixed actor (.tva, z-index 3: under the banner ribbon, Pip,
+      the reel, the corner buttons and the header). Empty `.tv-dock` boxes in src/index.html are its landing spots: hero,
+      services (right of the heading), steps (right of the heading), statement (left, under the big line), case studies
+      (bottom-left of the art), FAQ (under the lead), footer (beside the wordmark, on its back). Nothing sits on a spot.
+    - Between spots it flies, turns a full flip or roll, and changes its screen at the halfway point: a scrolling social
+      feed, the four steps (lying on its side; it comes apart into five coloured layers and shows the step that is dealing
+      in: form, calendar, REC camera with a mini Pip, "Posted" with hearts), a three-part story video (feed, shelf,
+      screen), "Case studies" loading, a chat with Pip using two real FAQ answers. A colour blob morphs behind it from
+      the first flight on. It ends on its back beside the footer wordmark with a hop and sparks.
+    - Long gaps (phones especially): the phone scrolls away with its spot and drops in for the last half screen, so it
+      never sits over a screen of cards. Measured with layout positions plus each section's shrink, so it lines up.
+    - Checked: at 9 sizes from 360 to 1920 wide, the landed phone never covers text (fixed header and buttons sit above
+      it). Idle 60 fps and blocking time 258 ms at 4x slower CPU (before: 254 ms). Its loops animate transform and
+      opacity only, and hidden screens pause.
+    - Without motion (reduce motion, or no JS) the hero phone stays where it was and the spots take no space.
+  - Refresh replays the intro (user asked 2026-12-13): a reload adds the intro again and starts at the top of the page.
   - All of it switches off with "reduce motion".
 
 ## Design options shown (2026-12-12, MotionSites free plan: 3 free prompts)
