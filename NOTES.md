@@ -57,6 +57,7 @@ Type: client site (built by IVIA for Pipix)
   - Roll and transitions pass (user asked 2026-12-13 for "scroll animations with transition and roll somewhere from start to end"):
     - Section transitions: each home and inner-page section shrinks into a rounded card on a dark stage as it leaves (held at its bottom edge) and grows back from a card as it arrives (held at its top edge). site.js sets `scale` and a rounded `clip-path` from scroll, adds `html.stage`, and gives every section a cream base so the stage only shows at the seams. Phones shrink less (7% vs 11%).
     - Film reel: an orange film reel rolls along the bottom of the screen from the first scroll to the last, turning by the distance it travels and laying a colour film strip behind it. It starts off-screen left and stops just short of the chat button, with a little hop at the last scroll.
+    - Pip's landing on phones (2026-12-13): when the footer wordmark is not on the last screen and the side gutter is narrower than Pip, the trail comes down the right gutter and hooks into the first spot where Pip and its "hi!" stay clear of every footer text line (tried at 62%, 52%, 72%, 44% and 80% of the screen height). Before this, Pip sat on the contact lines in the 16px gutter.
     - Pip, the reel and the held steps measure layout positions (offsetTop and body.offsetHeight), not screen boxes, because the sections are scaled and the scroll scenes below the screen overhang the page by about 80px until they settle.
   - All of it switches off with "reduce motion".
 

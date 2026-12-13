@@ -373,6 +373,19 @@
           onMark = ey - jMax > vh * 0.1 && ey - jMax < vh * 0.88;
         }
         if (!onMark) { ex = side(n); ey = jMax + vh * 0.62; }
+        // gutters narrower than Pip (phones): it would sit on the footer text, so the trail comes down the right gutter and
+        // hooks into the first spot left of it where Pip and its "hi!" stay clear of every footer text line
+        var hook = 0;
+        if (!onMark && gut < pz + 12) {
+          var tl = [], tw = D.createTreeWalker(ft, NodeFilter.SHOW_TEXT), tn, rg = D.createRange(), hx = vw - pz * 0.22 - 44;
+          while ((tn = tw.nextNode())) if (tn.data.trim()) { rg.selectNodeContents(tn); [].push.apply(tl, rg.getClientRects()); }
+          // shortcut: text boxes come from the screen, which is right while footer text has no scroll animation
+          [0.62, 0.52, 0.72, 0.44, 0.8].some(function (f) {
+            var y = jMax + vh * f - sy, l = hx - pz / 2 - 6, r = hx + pz * 0.22 + 40, t = y - pz / 2 - 26, b = y + pz / 2 + 6;
+            if (tl.some(function (q) { return q.right > l && q.left < r && q.bottom > t && q.top < b; })) return false;
+            ex = hx; ey = y + sy; hook = Math.min(64, vh * 0.08); return true;
+          });
+        }
 
         var X = [], Y = [], L = [], U = [], S = [], C = [], spin = 0;
         function add(x, y, ci) {
@@ -411,8 +424,8 @@
         add(xl, y0, 0);
         for (var i = 0; i < n; i++) {
           var A = bl[i].b - bl[i].pb, B = bl[i + 1].t + bl[i + 1].pt, last = i === n - 1;
-          var ya = A + (B - A) * 0.12, ym = A + (B - A) * 0.5, yb = last ? ey : A + (B - A) * 0.88;
-          var xa = side(i), xb = last ? ex : side(i + 1), xm = (xa + xb) / 2, r = Math.max(0, Math.min(56, (ym - A - 6) / 2));
+          var ya = A + (B - A) * 0.12, ym = A + (B - A) * 0.5, yb = last ? ey - hook : A + (B - A) * 0.88;
+          var xa = side(i), xb = last ? (hook ? xr : ex) : side(i + 1), xm = (xa + xb) / 2, r = Math.max(0, Math.min(56, (ym - A - 6) / 2, xm - 4, vw - xm - 4));
           var k0 = X.length - 1;
           run(xa, Y[k0], ya, i);
           if (X.length - 1 > k0) pieces.push({ k0: k0, k1: X.length - 1 });
@@ -420,6 +433,7 @@
           cubic([xa, Math.max(ya, Y[k0]), xa, ym, xa + (xm - xa) * 0.45, ym, xm, ym], i);
           if (r > 12) { loop(xm, ym, r, xb > xa ? 1 : -1, i + 1); stars.push({ x: xm, y: ym - r, r: r, k: X.length - 1 }); }
           cubic([xm, ym, xm + (xb - xm) * 0.55, ym, xb, ym, xb, yb], i + 1);
+          if (last && hook) cubic([xr, yb, xr, ey - hook * 0.2, xr - (xr - ex) * 0.3, ey, ex, ey], i + 1);
           pieces.push({ k0: k0, k1: X.length - 1 }); ends.push(X.length - 1);
         }
         // each section's run plus its crossing gets exactly its own height of scroll, so Pip never drifts far from mid-screen
